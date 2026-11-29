@@ -383,7 +383,7 @@ export const ThemesPage = () => {
           <div>
             <IconPicker
               value={formIcon}
-              onChange={(k) => setFormIcon(k)}
+              onChange={setFormIcon}
               mode="grid"
               label="Pilih Gambar Ikon Tema *"
             />

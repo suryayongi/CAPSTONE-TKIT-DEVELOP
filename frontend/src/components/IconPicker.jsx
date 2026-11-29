@@ -1,5 +1,7 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { memo, useState, useRef, useEffect, useMemo, useDeferredValue } from 'react';
 import { Icon, MaterialIcon, DUO_VECTOR_CATALOG, ICON_CATEGORIES } from '../utils/icons';
+
+const INITIAL_VISIBLE_ICONS = 64;
 
 /**
  * Visual SVG Icon Picker Komprehensif & Responsif
@@ -17,7 +19,7 @@ import { Icon, MaterialIcon, DUO_VECTOR_CATALOG, ICON_CATEGORIES } from '../util
  * @param {string} align - 'left' | 'right' (posisi horizontal popover agar tidak menembus batas kartu)
  * @param {string} className - Kelas tambahan
  */
-export const IconPicker = ({
+export const IconPicker = memo(({
   value = 'question',
   onChange,
   mode = 'popover',
@@ -30,7 +32,9 @@ export const IconPicker = ({
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const deferredQuery = useDeferredValue(searchQuery);
   const [activeCategory, setActiveCategory] = useState('all');
+  const [visibleLimit, setVisibleLimit] = useState(INITIAL_VISIBLE_ICONS);
   const [openUpward, setOpenUpward] = useState(false);
   const [resolvedAlign, setResolvedAlign] = useState(align);
 
@@ -51,7 +55,7 @@ export const IconPicker = ({
 
   // Filter ikon berdasarkan kategori aktif dan kata kunci pencarian (ID & EN)
   const filteredIcons = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
+    const query = deferredQuery.trim().toLowerCase();
 
     return DUO_VECTOR_CATALOG.filter((item) => {
       // 1. Filter Kategori
@@ -69,7 +73,13 @@ export const IconPicker = ({
 
       return matchLabel || matchKey || matchCategory || matchKeywords;
     });
-  }, [activeCategory, searchQuery]);
+  }, [activeCategory, deferredQuery]);
+
+  const visibleIcons = useMemo(
+    () => filteredIcons.slice(0, visibleLimit),
+    [filteredIcons, visibleLimit]
+  );
+  const remainingCount = filteredIcons.length - visibleIcons.length;
 
   // Hitung posisi vertikal & horizontal popover agar tidak pernah menembus batas layar / container
   const handleToggleOpen = () => {
@@ -165,7 +175,10 @@ export const IconPicker = ({
                 <button
                   key={cat.id}
                   type="button"
-                  onClick={() => setActiveCategory(cat.id)}
+                  onClick={() => {
+                    setActiveCategory(cat.id);
+                    setVisibleLimit(INITIAL_VISIBLE_ICONS);
+                  }}
                   className={`px-3 py-1 rounded-xl text-xs font-black whitespace-nowrap transition cursor-pointer flex items-center gap-1 shrink-0 ${
                     isActive
                       ? 'bg-[#0EA5E9] text-white shadow-xs'
@@ -181,7 +194,7 @@ export const IconPicker = ({
 
           {/* Grid Ikon Komprehensif */}
           <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2 max-h-64 overflow-y-auto p-1.5 rounded-xl bg-white border border-[#E5E5E5]">
-            {filteredIcons.map((item) => {
+            {visibleIcons.map((item) => {
               const isSelected = value === item.key;
               return (
                 <button
@@ -204,6 +217,18 @@ export const IconPicker = ({
                 </button>
               );
             })}
+
+            {remainingCount > 0 && (
+              <div className="col-span-full pt-1 pb-2 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setVisibleLimit((prev) => prev + INITIAL_VISIBLE_ICONS)}
+                  className="px-4 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold text-slate-700 transition cursor-pointer"
+                >
+                  Tampilkan Lebih Banyak (+{Math.min(remainingCount, INITIAL_VISIBLE_ICONS)} dari {remainingCount} sisa)
+                </button>
+              </div>
+            )}
 
             {filteredIcons.length === 0 && (
               <div className="col-span-full py-8 text-center text-[#94A3B8] font-bold text-xs">
@@ -344,7 +369,10 @@ export const IconPicker = ({
                 <button
                   key={cat.id}
                   type="button"
-                  onClick={() => setActiveCategory(cat.id)}
+                  onClick={() => {
+                    setActiveCategory(cat.id);
+                    setVisibleLimit(INITIAL_VISIBLE_ICONS);
+                  }}
                   className={`px-2 py-0.5 rounded-lg text-[11px] font-black whitespace-nowrap transition cursor-pointer flex items-center gap-1 shrink-0 ${
                     isActive
                       ? 'bg-[#0EA5E9] text-white shadow-xs'
@@ -393,4 +421,4 @@ export const IconPicker = ({
       )}
     </div>
   );
-};
+});
