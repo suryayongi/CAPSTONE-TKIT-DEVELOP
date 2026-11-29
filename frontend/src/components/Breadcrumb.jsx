@@ -15,7 +15,7 @@ export const Breadcrumb = ({ items = [], className = '' }) => {
   return (
     <nav
       aria-label="Breadcrumb"
-      className={`flex flex-wrap items-center gap-1.5 text-xs font-bold text-[#64748B] select-none ${className}`}
+      className={`flex flex-wrap items-center gap-1.5 text-xs font-bold text-[#64748B] select-none min-w-0 max-w-full ${className}`}
     >
       {items.map((item, idx) => {
         const isLast = idx === items.length - 1;
@@ -26,13 +26,13 @@ export const Breadcrumb = ({ items = [], className = '' }) => {
             {hasLink ? (
               <Link
                 to={item.to}
-                className="hover:text-[#0EA5E9] transition-colors whitespace-nowrap"
+                className="hover:text-[#0EA5E9] transition-colors truncate max-w-[140px] sm:max-w-[200px]"
               >
                 {item.label}
               </Link>
             ) : (
               <span
-                className={`truncate max-w-[220px] ${
+                className={`truncate max-w-[180px] sm:max-w-[260px] ${
                   isLast ? 'text-[#1E293B] font-extrabold' : 'text-[#64748B]'
                 }`}
                 title={item.label}

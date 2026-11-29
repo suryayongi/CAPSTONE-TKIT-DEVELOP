@@ -352,7 +352,7 @@ export const VideoPlayer = forwardRef(({
         onTouchStart={resetControlsTimeout}
         className={`relative overflow-hidden bg-black select-none ${
           isFullscreen
-            ? 'fixed inset-0 w-screen h-screen z-50 !rounded-none !border-0'
+            ? 'fixed inset-0 w-full h-dvh z-50 !rounded-none !border-0'
             : 'duo-card flex flex-col border-2 border-[#E5E5E5] isolate z-10'
         }`}
       >
@@ -364,8 +364,10 @@ export const VideoPlayer = forwardRef(({
         >
           <div
             ref={mountWrapperRef}
-            className={`w-full h-full pointer-events-none transition-opacity duration-150 ${
-              hasActiveOverlay || activeCuePoint ? 'invisible opacity-0' : 'visible opacity-100'
+            className={`madani-yt-mount pointer-events-none transition-opacity duration-150 ${
+              hasActiveOverlay || activeCuePoint
+                ? 'madani-yt-hidden w-0 h-0 overflow-hidden invisible opacity-0'
+                : 'w-full h-full visible opacity-100'
             }`}
           />
 
@@ -664,7 +666,7 @@ export const VideoPlayer = forwardRef(({
       {isFullscreen && isStudioMode && isStudioDrawerOpen && studioDrawerContent && (
         <aside
           onClick={(e) => e.stopPropagation()}
-          className="absolute top-4 right-4 bottom-24 sm:top-5 sm:right-5 sm:bottom-28 w-[calc(100vw-2rem)] sm:w-[420px] lg:w-[450px] max-h-[calc(100vh-8rem)] bg-white text-[#1E293B] rounded-3xl border-2 border-[#E5E5E5] shadow-[0_20px_50px_rgba(0,0,0,0.55)] z-40 flex flex-col overflow-hidden animate-pop-in"
+          className="absolute top-3 right-3 bottom-20 sm:top-5 sm:right-5 sm:bottom-24 w-[calc(100%-1.5rem)] sm:w-[420px] lg:w-[450px] max-h-[calc(100dvh-6rem)] bg-white text-[#1E293B] rounded-2xl sm:rounded-3xl border-2 border-[#E5E5E5] shadow-[0_20px_50px_rgba(0,0,0,0.55)] z-40 flex flex-col overflow-hidden animate-pop-in"
         >
           {/* Header Pop-up Melayang Kanan */}
           <div className="px-4 py-3 bg-[#F7F7F7] border-b-2 border-[#E5E5E5] flex items-center justify-between gap-3 shrink-0">

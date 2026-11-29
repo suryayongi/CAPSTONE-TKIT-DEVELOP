@@ -29,7 +29,7 @@ export const ConfirmModal = ({
           </p>
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+        <div className="flex flex-wrap items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
           <Button size="md" variant="outline" onClick={onClose}>
             {cancelText}
           </Button>

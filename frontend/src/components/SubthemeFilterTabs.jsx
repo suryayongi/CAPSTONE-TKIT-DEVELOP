@@ -23,11 +23,11 @@ export const SubthemeFilterTabs = ({
       </div>
 
       {/* Daftar Tab Taktil Bergaya Editorial Architectural */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 min-w-0">
         <button
           type="button"
           onClick={() => onSelectSubtheme('ALL')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+          className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer max-w-full text-left whitespace-normal break-words ${
             selectedSubthemeId === 'ALL'
               ? 'bg-[#1C1917] text-white shadow-xs'
               : 'bg-white text-[#57534E] border border-[#E7E5E4] hover:bg-[#F5F5F4] hover:text-[#1C1917]'
@@ -43,7 +43,7 @@ export const SubthemeFilterTabs = ({
               key={group.id}
               type="button"
               onClick={() => onSelectSubtheme(group.id)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer max-w-full text-left whitespace-normal break-words ${
                 isSelected
                   ? 'bg-[#1C1917] text-white shadow-xs'
                   : 'bg-white text-[#57534E] border border-[#E7E5E4] hover:bg-[#F5F5F4] hover:text-[#1C1917]'

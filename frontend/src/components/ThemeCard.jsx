@@ -27,7 +27,7 @@ export const ThemeCard = ({ theme, index = 0 }) => {
   return (
     <div
       onClick={handleOpenTheme}
-      className="duo-tile overflow-hidden cursor-pointer flex flex-col justify-between group bg-white rounded-[20px] border border-[#E7E5E4] shadow-xs hover:shadow-md hover:border-[#D6D3D1] transition-all duration-200"
+      className="duo-tile overflow-hidden cursor-pointer flex flex-col justify-between group bg-white rounded-[20px] border border-[#E7E5E4] shadow-xs hover:shadow-md hover:border-[#D6D3D1] transition-all duration-200 min-w-0 max-w-full"
       role="button"
       tabIndex={0}
       onKeyDown={(e) => {

@@ -38,17 +38,17 @@ export const PageBanner = ({
             </div>
           </div>
 
-          <div className="max-w-xl py-1">
+          <div className="w-full min-w-0 max-w-xl py-1">
             {categoryLabel && (
-              <div className="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-black/15 text-white text-xs font-black uppercase tracking-wider mb-2">
-                <span>{categoryLabel}</span>
+              <div className="inline-flex flex-wrap items-center justify-center md:justify-start gap-2 px-3 py-1 rounded-2xl bg-black/15 text-white text-xs font-black uppercase tracking-wider mb-2 max-w-full">
+                <span className="break-words">{categoryLabel}</span>
               </div>
             )}
-            <h1 className="font-duo-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white leading-tight">
+            <h1 className="font-duo-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white leading-tight break-words">
               {title}
             </h1>
             {subtitle && (
-              <p className="text-xs sm:text-sm font-bold text-white/95 mt-1 leading-relaxed">
+              <p className="text-xs sm:text-sm font-bold text-white/95 mt-1 leading-relaxed break-words">
                 {subtitle}
               </p>
             )}
@@ -72,17 +72,17 @@ export const PageBanner = ({
       style={{ backgroundColor: bgHex }}
     >
       {/* Kiri: Teks Informasi Tema Sentra */}
-      <div className="relative z-10 max-w-xl text-center md:text-left py-1">
+      <div className="relative z-10 w-full min-w-0 max-w-xl text-center md:text-left py-1">
         {categoryLabel && (
-          <div className="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-black/15 text-white text-xs font-black uppercase tracking-wider mb-2">
-            <span>{categoryLabel}</span>
+          <div className="inline-flex flex-wrap items-center justify-center md:justify-start gap-2 px-3 py-1 rounded-2xl bg-black/15 text-white text-xs font-black uppercase tracking-wider mb-2 max-w-full">
+            <span className="break-words">{categoryLabel}</span>
           </div>
         )}
-        <h1 className="font-duo-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white leading-tight">
+        <h1 className="font-duo-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white leading-tight break-words">
           {title}
         </h1>
         {subtitle && (
-          <p className="text-xs sm:text-sm font-bold text-white/95 mt-1 leading-relaxed">
+          <p className="text-xs sm:text-sm font-bold text-white/95 mt-1 leading-relaxed break-words">
             {subtitle}
           </p>
         )}

@@ -179,25 +179,25 @@ const ClosingGameDialog = ({
 
   return (
     <div
-      className="fixed inset-0 z-[9999] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto overscroll-contain animate-fade-in"
+      className="madani-overlay-backdrop fixed inset-0 z-[9999] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="closing-game-title"
     >
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-[94vw] max-w-4xl max-h-[92vh] overflow-y-auto p-6 sm:p-8 animate-pop-in flex flex-col justify-between gap-6">
+      <div className="madani-overlay-card bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-4xl my-auto overflow-y-auto p-4 sm:p-7 animate-pop-in flex flex-col justify-between gap-4 sm:gap-5 min-w-0">
         {/* Header Bar & Indikator Bintang Non-Numerik */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center shrink-0">
-              <MaterialIcon name="sports_esports" className="text-xl text-amber-600" />
+        <div className="madani-overlay-header flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 pb-3 sm:pb-4 border-b border-slate-200 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center shrink-0">
+              <MaterialIcon name="sports_esports" className="text-lg sm:text-xl text-amber-600" />
             </div>
-            <div>
-              <span className="text-xs font-semibold text-amber-700 block">
+            <div className="min-w-0 flex-1">
+              <span className="text-[11px] sm:text-xs font-semibold text-amber-700 block">
                 {isPreview ? 'Pratinjau Permainan Penutup' : 'Aktivitas Akhir Video'}
               </span>
               <h2
                 id="closing-game-title"
-                className="font-duo-display text-lg sm:text-2xl font-bold text-slate-800 leading-tight"
+                className="font-duo-display text-base sm:text-2xl font-bold text-slate-800 leading-tight break-words"
               >
                 {gameConfig.title}
               </h2>
@@ -206,7 +206,7 @@ const ClosingGameDialog = ({
 
           {/* Simbol Bintang Kemajuan (Bebas Angka) */}
           <div
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200"
+            className="flex flex-wrap items-center gap-1 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-slate-50 border border-slate-200 max-w-full shrink-0"
             aria-label="Bintang pencapaian permainan"
           >
             {Array.from({ length: totalStars }).map((_, idx) => {
@@ -215,7 +215,7 @@ const ClosingGameDialog = ({
                 <MaterialIcon
                   key={idx}
                   name={isLit ? 'star' : 'star_outline'}
-                  className={`text-2xl transition-transform duration-200 ${
+                  className={`text-xl sm:text-2xl transition-transform duration-200 ${
                     isLit ? 'text-amber-400 scale-110' : 'text-slate-300'
                   }`}
                 />
@@ -225,8 +225,8 @@ const ClosingGameDialog = ({
         </div>
 
         {/* Instruksi Singkat */}
-        <div className="p-4 rounded-2xl bg-[#FBF9F5] border border-stone-200 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-sm sm:text-base font-semibold text-slate-700 text-center sm:text-left">
+        <div className="p-3 sm:p-4 rounded-2xl bg-[#FBF9F5] border border-stone-200 flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-3 min-w-0">
+          <p className="text-xs sm:text-base font-semibold text-slate-700 text-center sm:text-left break-words min-w-0">
             {gameConfig.instruction}
           </p>
           <Button
@@ -235,6 +235,7 @@ const ClosingGameDialog = ({
             variant="outline"
             onClick={initGame}
             icon={<MaterialIcon name="shuffle" className="text-base" />}
+            className="shrink-0"
           >
             Main Ulang
           </Button>
@@ -243,8 +244,12 @@ const ClosingGameDialog = ({
         {/* Arena Permainan */}
         {mode === 'PAIR_MATCH' ? (
           <div
-            className={`grid gap-3 sm:gap-4 ${
-              cards.length <= 4 ? 'grid-cols-2 max-w-xl mx-auto w-full' : 'grid-cols-2 sm:grid-cols-3'
+            className={`grid gap-2.5 sm:gap-3.5 ${
+              cards.length <= 4
+                ? 'grid-cols-2 sm:grid-cols-4 max-w-2xl mx-auto w-full'
+                : cards.length <= 6
+                ? 'grid-cols-2 sm:grid-cols-3'
+                : 'grid-cols-2 sm:grid-cols-4'
             }`}
           >
             {cards.map((card, idx) => {
@@ -257,7 +262,7 @@ const ClosingGameDialog = ({
                   type="button"
                   onClick={() => handleCardTap(idx)}
                   disabled={isMatched || isCheckingLock}
-                  className={`min-h-[140px] sm:min-h-[164px] p-4 rounded-2xl border-2 flex flex-col items-center justify-center gap-2 transition-colors duration-150 cursor-pointer select-none ${
+                  className={`madani-game-card min-h-[112px] sm:min-h-[144px] p-3 sm:p-4 rounded-2xl border-2 flex flex-col items-center justify-center gap-1.5 sm:gap-2 transition-colors duration-150 cursor-pointer select-none min-w-0 ${
                     isMatched
                       ? 'bg-emerald-50 border-emerald-500 text-emerald-900'
                       : isFlipped
@@ -267,17 +272,17 @@ const ClosingGameDialog = ({
                 >
                   {isFlipped ? (
                     <>
-                      <Icon name={card.emoji || 'star'} className="w-16 h-16 sm:w-20 sm:h-20" />
-                      <span className="font-duo-display text-sm sm:text-base font-bold text-slate-800 text-center leading-snug">
+                      <Icon name={card.emoji || 'star'} className="madani-game-card-icon w-12 h-12 sm:w-16 sm:h-16 shrink-0" />
+                      <span className="font-duo-display text-xs sm:text-base font-bold text-slate-800 text-center leading-snug break-words max-w-full">
                         {card.label}
                       </span>
                     </>
                   ) : (
                     <>
-                      <div className="w-14 h-14 rounded-2xl bg-white border border-slate-200 flex items-center justify-center">
-                        <MaterialIcon name="help_outline" className="text-3xl text-slate-400" />
+                      <div className="madani-game-card-back w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-white border border-slate-200 flex items-center justify-center">
+                        <MaterialIcon name="help_outline" className="text-2xl sm:text-3xl text-slate-400" />
                       </div>
-                      <span className="text-xs font-semibold text-slate-500">Ketuk Kartu</span>
+                      <span className="text-[11px] sm:text-xs font-semibold text-slate-500">Ketuk Kartu</span>
                     </>
                   )}
                 </button>
@@ -285,7 +290,7 @@ const ClosingGameDialog = ({
             })}
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5">
             {quickItems.map((item) => {
               const isPicked = pickedCorrectIds.has(item.id);
               const isWrong = wrongPickId === item.id;
@@ -295,7 +300,7 @@ const ClosingGameDialog = ({
                   key={item.id}
                   type="button"
                   onClick={() => handleQuickPickTap(item)}
-                  className={`min-h-[156px] p-4 rounded-2xl border-2 flex flex-col items-center justify-center gap-2.5 transition-colors duration-150 cursor-pointer ${
+                  className={`madani-game-card min-h-[118px] sm:min-h-[148px] p-3 sm:p-4 rounded-2xl border-2 flex flex-col items-center justify-center gap-2 transition-colors duration-150 cursor-pointer min-w-0 ${
                     isPicked
                       ? 'bg-emerald-50 border-emerald-500 text-emerald-900'
                       : isWrong
@@ -303,13 +308,13 @@ const ClosingGameDialog = ({
                       : 'bg-white border-slate-200 hover:bg-slate-50 hover:border-slate-300 text-slate-800'
                   }`}
                 >
-                  <Icon name={item.emoji || 'star'} className="w-16 h-16 sm:w-20 sm:h-20" />
-                  <span className="font-duo-display text-sm sm:text-base font-bold text-center leading-snug">
+                  <Icon name={item.emoji || 'star'} className="madani-game-card-icon w-12 h-12 sm:w-16 sm:h-16 shrink-0" />
+                  <span className="font-duo-display text-xs sm:text-base font-bold text-center leading-snug break-words max-w-full">
                     {item.label}
                   </span>
                   {isPicked && (
-                    <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
-                      <MaterialIcon name="check_circle" className="text-base" />
+                    <span className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-bold text-emerald-700">
+                      <MaterialIcon name="check_circle" className="text-sm sm:text-base" />
                       <span>Tepat</span>
                     </span>
                   )}
@@ -321,13 +326,13 @@ const ClosingGameDialog = ({
 
         {/* Umpan Balik Kualitatif Tanpa Angka */}
         {isGameFinished ? (
-          <div className={`p-4 sm:p-5 rounded-2xl border-2 flex flex-col sm:flex-row items-center gap-4 animate-pop-in ${predicateInfo.badgeClass}`}>
-            <div className={`w-14 h-14 rounded-2xl border flex items-center justify-center shrink-0 ${predicateInfo.iconBgClass}`}>
-              <Icon name={predicateInfo.symbol} className="w-10 h-10" />
+          <div className={`p-3.5 sm:p-5 rounded-2xl border-2 flex flex-col sm:flex-row items-center gap-3 sm:gap-4 animate-pop-in min-w-0 ${predicateInfo.badgeClass}`}>
+            <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border flex items-center justify-center shrink-0 ${predicateInfo.iconBgClass}`}>
+              <Icon name={predicateInfo.symbol} className="w-8 h-8 sm:w-10 sm:h-10" />
             </div>
-            <div className="flex-1 text-center sm:text-left">
-              <div className="flex items-center justify-center sm:justify-start gap-2 mb-0.5">
-                <span className="font-duo-display text-lg font-bold">
+            <div className="flex-1 text-center sm:text-left min-w-0">
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-0.5">
+                <span className="font-duo-display text-base sm:text-lg font-bold break-words">
                   {predicateInfo.label} — {predicateInfo.praise}
                 </span>
               </div>
@@ -338,15 +343,15 @@ const ClosingGameDialog = ({
           </div>
         ) : (
           hintText && (
-            <div className="px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-700 flex items-center gap-2">
+            <div className="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 flex items-center gap-2 min-w-0">
               <MaterialIcon name="lightbulb" className="text-lg text-amber-500 shrink-0" />
-              <span>{hintText}</span>
+              <span className="break-words min-w-0">{hintText}</span>
             </div>
           )
         )}
 
         {/* Footer Action */}
-        <div className="flex items-center justify-between pt-4 border-t border-slate-200">
+        <div className="madani-overlay-footer flex flex-wrap items-center justify-between gap-2.5 pt-3.5 sm:pt-4 border-t border-slate-200">
           <Button type="button" size="sm" variant="outline" onClick={onSkip}>
             {isPreview ? 'Tutup Pratinjau' : 'Lewati Permainan'}
           </Button>
@@ -358,6 +363,7 @@ const ClosingGameDialog = ({
               variant="secondary"
               onClick={() => onComplete && onComplete(predicateCode)}
               iconRight={<MaterialIcon name="arrow_forward" className="text-xl" />}
+              className="ml-auto"
             >
               {isPreview ? 'Selesai Uji Coba' : 'Lanjutkan'}
             </Button>

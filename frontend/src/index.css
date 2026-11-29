@@ -852,3 +852,172 @@ dialog::backdrop {
     flex-shrink: 0;
   }
 }
+
+/* ============================================================================
+ * Mobile Portrait & Short-Height Landscape Overlay/Modal Ergonomics
+ * Ensures popups (Quiz, Closing Game, PJJ, Celebration, Modals) never clip
+ * above the top edge or bloat awkwardly when phones rotate to landscape
+ * (e.g. 667x375, 812x375, 844x390 where Tailwind sm: width triggers).
+ * ============================================================================ */
+.madani-overlay-backdrop {
+  padding-block-start: max(0.75rem, env(safe-area-inset-top));
+  padding-block-end: max(0.75rem, env(safe-area-inset-bottom));
+  padding-inline-start: max(0.75rem, env(safe-area-inset-left));
+  padding-inline-end: max(0.75rem, env(safe-area-inset-right));
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.madani-overlay-card,
+.madani-modal-card {
+  max-block-size: calc(100vh - 1.5rem);
+  max-block-size: calc(100dvh - 1.5rem);
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  overflow-wrap: break-word;
+}
+
+/* Cegah GPU compositor iframe YouTube menimpa modal/popup pada mobile WebView & Chromium */
+body.madani-modal-open .madani-yt-mount,
+body.madani-modal-open .madani-yt-mount iframe,
+.madani-yt-mount.madani-yt-hidden,
+.madani-yt-mount.madani-yt-hidden iframe {
+  width: 0 !important;
+  height: 0 !important;
+  max-width: 0 !important;
+  max-height: 0 !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+@media (max-height: 540px) {
+  .madani-overlay-backdrop {
+    padding-block-start: max(0.5rem, env(safe-area-inset-top)) !important;
+    padding-block-end: max(0.5rem, env(safe-area-inset-bottom)) !important;
+    padding-inline-start: max(0.75rem, env(safe-area-inset-left)) !important;
+    padding-inline-end: max(0.75rem, env(safe-area-inset-right)) !important;
+  }
+
+  .madani-overlay-card {
+    max-block-size: calc(100dvh - 1.25rem) !important;
+    padding: 0.875rem 1.125rem !important;
+    border-radius: 1.25rem !important;
+    gap: 0.625rem !important;
+  }
+
+  .madani-modal-card {
+    max-block-size: calc(100dvh - 1.25rem) !important;
+    padding: 0.875rem 1.125rem !important;
+    border-radius: 1.25rem !important;
+  }
+
+  .madani-modal-header {
+    padding-bottom: 0.5rem !important;
+    margin-bottom: 0.75rem !important;
+  }
+
+  .madani-overlay-header {
+    padding-bottom: 0.5rem !important;
+    margin-bottom: 0.625rem !important;
+  }
+
+  .madani-overlay-footer {
+    padding-top: 0.625rem !important;
+    margin-top: 0.25rem !important;
+  }
+
+  .madani-quiz-stimulus {
+    flex-direction: row !important;
+    text-align: left !important;
+    padding: 0.625rem 0.875rem !important;
+    gap: 0.75rem !important;
+    margin-bottom: 0.625rem !important;
+    border-radius: 1rem !important;
+  }
+
+  .madani-quiz-stimulus-icon-wrap {
+    width: 3rem !important;
+    height: 3rem !important;
+    padding: 0.375rem !important;
+    border-radius: 0.75rem !important;
+  }
+
+  .madani-quiz-stimulus-icon {
+    width: 2.125rem !important;
+    height: 2.125rem !important;
+  }
+
+  .madani-quiz-question {
+    font-size: 1.125rem !important;
+    line-height: 1.25 !important;
+    text-align: left !important;
+  }
+
+  .madani-quiz-tile {
+    min-height: 92px !important;
+    padding: 0.625rem 0.75rem !important;
+    gap: 0.375rem !important;
+    border-radius: 1rem !important;
+  }
+
+  .madani-quiz-tile-badge {
+    width: 1.5rem !important;
+    height: 1.5rem !important;
+    top: 0.5rem !important;
+    left: 0.5rem !important;
+    font-size: 0.75rem !important;
+    border-radius: 0.5rem !important;
+  }
+
+  .madani-quiz-tile-icon {
+    width: 2.75rem !important;
+    height: 2.75rem !important;
+  }
+
+  .madani-quiz-tile-label {
+    font-size: 0.9375rem !important;
+    line-height: 1.2 !important;
+  }
+
+  .madani-game-card {
+    min-height: 82px !important;
+    padding: 0.5rem 0.625rem !important;
+    gap: 0.25rem !important;
+    border-radius: 0.875rem !important;
+  }
+
+  .madani-game-card-icon {
+    width: 2.5rem !important;
+    height: 2.5rem !important;
+  }
+
+  .madani-game-card-back {
+    width: 2.25rem !important;
+    height: 2.25rem !important;
+    border-radius: 0.625rem !important;
+  }
+
+  .madani-celebration-card {
+    gap: 0.75rem !important;
+  }
+
+  .madani-celebration-card > * + * {
+    margin-top: 0.75rem !important;
+  }
+
+  .madani-celebration-icon-wrap {
+    width: 3.75rem !important;
+    height: 3.75rem !important;
+  }
+
+  .madani-celebration-icon {
+    width: 2.5rem !important;
+    height: 2.5rem !important;
+  }
+
+  .madani-pjj-card > * + * {
+    margin-top: 0.75rem !important;
+  }
+}

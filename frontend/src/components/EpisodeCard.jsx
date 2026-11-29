@@ -29,7 +29,7 @@ export const EpisodeCard = ({
   return (
     <div
       onClick={handleOpenVideo}
-      className="duo-tile p-4 sm:p-5 cursor-pointer flex flex-col sm:flex-row items-stretch gap-5 group bg-white rounded-[20px] border border-[#E7E5E4] shadow-xs hover:border-[#D6D3D1] hover:shadow-md transition-all duration-200"
+      className="duo-tile p-4 sm:p-5 cursor-pointer flex flex-col sm:flex-row items-stretch gap-4 sm:gap-5 group bg-white rounded-[20px] border border-[#E7E5E4] shadow-xs hover:border-[#D6D3D1] hover:shadow-md transition-all duration-200 min-w-0 max-w-full overflow-hidden"
       role="button"
       tabIndex={0}
       onKeyDown={(e) => {
@@ -81,12 +81,12 @@ export const EpisodeCard = ({
             </span>
           )}
 
-          <h3 className="font-duo-display text-xl sm:text-2xl font-bold text-[#1C1917] group-hover:text-[#2D6A4F] transition-colors leading-tight">
+          <h3 className="font-duo-display text-lg sm:text-2xl font-bold text-[#1C1917] group-hover:text-[#2D6A4F] transition-colors leading-tight break-words">
             {videoTitle}
           </h3>
 
           {episode.deskripsi_singkat && (
-            <p className="text-xs sm:text-sm font-medium text-[#57534E] mt-2 line-clamp-2 leading-relaxed">
+            <p className="text-xs sm:text-sm font-medium text-[#57534E] mt-2 line-clamp-2 leading-relaxed break-words">
               {episode.deskripsi_singkat}
             </p>
           )}

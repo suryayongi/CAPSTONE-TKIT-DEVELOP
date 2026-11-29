@@ -90,14 +90,14 @@ const PjjCheckinDialog = ({
 
   return (
     <div
-      className="fixed inset-0 z-[9999] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain animate-fade-in"
+      className="madani-overlay-backdrop fixed inset-0 z-[9999] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="pjj-dialog-title"
     >
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-xl max-h-[92dvh] overflow-y-auto p-5 sm:p-8 animate-pop-in space-y-5 my-auto">
+      <div className="madani-overlay-card madani-pjj-card bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-xl overflow-y-auto p-4 sm:p-7 animate-pop-in space-y-4 sm:space-y-5 my-auto min-w-0">
         {/* Header Tenang */}
-        <div className="flex items-start gap-3.5 pb-4 border-b border-slate-200">
+        <div className="madani-overlay-header flex items-start gap-3 sm:gap-3.5 pb-3.5 sm:pb-4 border-b border-slate-200 min-w-0">
           <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-center shrink-0">
             <MaterialIcon name="assignment_ind" className="text-2xl text-sky-600" />
           </div>

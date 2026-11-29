@@ -219,15 +219,16 @@ export const WatchRoomPage = () => {
 
         <main className="max-w-6xl w-full mx-auto px-4 sm:px-8 py-6 sm:py-8">
           {/* Bar Navigasi Atas */}
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-            <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 mb-5 min-w-0">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 min-w-0 max-w-full">
               <BackButton
                 fallbackTo={theme ? `/tema/${theme.slug || theme.id}` : '/'}
                 fallbackLabel={theme ? 'Kembali ke Tema' : 'Kembali ke Beranda'}
+                className="max-w-full"
               />
 
               <Breadcrumb
-                className="hidden sm:flex"
+                className="hidden sm:flex min-w-0"
                 items={[
                   { label: 'Beranda', to: '/' },
                   ...(theme ? [{ label: theme.judul_tema, to: `/tema/${theme.slug || theme.id}` }] : []),
@@ -268,11 +269,11 @@ export const WatchRoomPage = () => {
           ) : (
             <div className="space-y-6">
               {/* Judul & Simbol Bintang Kemajuan (Bebas Skor Angka) */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
-                <div className="space-y-1.5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200 min-w-0">
+                <div className="space-y-1.5 min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-600">
                     {subthemeGroup && (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-stone-100 text-slate-700 border border-stone-200">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-stone-100 text-slate-700 border border-stone-200 max-w-full break-words">
                         {subthemeGroup.judul_subtema}
                       </span>
                     )}
@@ -286,7 +287,7 @@ export const WatchRoomPage = () => {
                       </span>
                     )}
                   </div>
-                  <h1 className="font-duo-display text-2xl sm:text-3xl font-bold text-slate-800">
+                  <h1 className="font-duo-display text-xl sm:text-3xl font-bold text-slate-800 break-words leading-snug">
                     {videoTitle}
                   </h1>
                 </div>
@@ -294,22 +295,22 @@ export const WatchRoomPage = () => {
                 {/* Indikator Simbol Bintang Tanpa Angka */}
                 {totalStarSlots > 0 && (
                   <div
-                    className="flex items-center gap-2 shrink-0 self-start sm:self-center px-3.5 py-2 rounded-xl bg-white border border-slate-200 shadow-xs"
+                    className="flex flex-wrap items-center gap-x-2 gap-y-1 max-w-full sm:shrink-0 self-start sm:self-center px-3 py-2 rounded-xl bg-white border border-slate-200 shadow-xs"
                     aria-label={`Bintang pencapaian: ${activePredLabel}`}
                   >
-                    <div className="flex items-center gap-0.5">
+                    <div className="flex flex-wrap items-center gap-0.5">
                       {Array.from({ length: totalStarSlots }).map((_, idx) => {
                         const isLit = idx < completedStarCount;
                         return (
                           <MaterialIcon
                             key={idx}
                             name={isLit ? 'star' : 'star_outline'}
-                            className={`text-xl ${isLit ? 'text-amber-400' : 'text-slate-300'}`}
+                            className={`text-lg sm:text-xl ${isLit ? 'text-amber-400' : 'text-slate-300'}`}
                           />
                         );
                       })}
                     </div>
-                    <span className="text-xs font-bold text-slate-700 border-l border-slate-200 pl-2">
+                    <span className="text-xs font-bold text-slate-700 sm:border-l sm:border-slate-200 sm:pl-2">
                       {activePredLabel}
                     </span>
                   </div>
@@ -327,7 +328,11 @@ export const WatchRoomPage = () => {
                 onCuePointTrigger={handleCuePointTrigger}
                 onVideoEnded={handleVideoEnded}
                 hasActiveOverlay={Boolean(
-                  activeCuePoint || isClosingGameOpen || isPjjModalOpen || isCelebrationOpen
+                  activeCuePoint ||
+                    isClosingGameOpen ||
+                    isPjjModalOpen ||
+                    isCelebrationOpen ||
+                    isLicenseModalOpen
                 )}
                 overlayChildren={
                   <>
