@@ -81,7 +81,7 @@ export default async function handler(req, res) {
         `;
         return sendJson(res, 200, {
           success: true,
-          message: 'Pengaturan tampilan berhasil disimpan ke PostgreSQL.',
+          message: 'Pengaturan tampilan berhasil disimpan.',
           data: merged
         });
       }
@@ -508,7 +508,7 @@ export default async function handler(req, res) {
         const data = await loadFullData();
         return sendJson(res, 200, {
           success: true,
-          message: 'Cadangan materi berhasil dipulihkan ke PostgreSQL.',
+          message: 'Cadangan materi berhasil dipulihkan.',
           data
         });
       }

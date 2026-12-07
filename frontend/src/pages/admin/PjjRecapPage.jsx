@@ -50,7 +50,6 @@ export const PjjRecapPage = () => {
 
   const siteConfig = configRes?.data || {};
   const allRecords = useMemo(() => recordsRes?.data || [], [recordsRes?.data]);
-  const dataSource = recordsRes?.source || 'local';
 
   const classOptions = useMemo(() => {
     const base = Array.isArray(siteConfig.pjj_classes) ? siteConfig.pjj_classes : starterRoster.classes;
@@ -117,10 +116,6 @@ export const PjjRecapPage = () => {
           <div className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500">
             <MaterialIcon name="lock" className="text-sm text-emerald-600" />
             <span>Akses Khusus Guru TKIT Al Madani</span>
-            <span>•</span>
-            <span className={dataSource === 'postgres' ? 'text-emerald-700' : 'text-amber-700'}>
-              {dataSource === 'postgres' ? 'Tersinkron PostgreSQL Neon' : 'Penyimpanan Lokal'}
-            </span>
           </div>
           <h1 className="font-duo-display text-2xl sm:text-3xl font-bold text-slate-800 tracking-tight">
             Rekap Aktivitas Belajar PJJ
