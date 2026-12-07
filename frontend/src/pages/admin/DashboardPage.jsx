@@ -37,7 +37,7 @@ export const DashboardPage = () => {
 
   const handleExportBackup = () => {
     curriculumService.exportCurriculumJson();
-    showToast('Cadangan seluruh materi berhasil disimpan ke komputer Anda!', 'success');
+    showToast('Cadangan seluruh materi berhasil diunduh ke komputer Anda!', 'success');
   };
 
   const handleImportFile = (e) => {
@@ -73,22 +73,10 @@ export const DashboardPage = () => {
       <div className="bg-[#214337] text-white rounded-2xl p-5 sm:p-7 mb-6 shadow-xs border border-[#18342B] flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div className="flex items-start gap-4 min-w-0">
           <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/10 border border-white/20 text-white flex items-center justify-center shrink-0 shadow-xs">
-            <Icon name="teacher" className="w-9 h-9 sm:w-10 sm:h-10" />
+            <Icon name="teacher" className="w-9 h-9 sm:w-10 sm:h-10" animated={false} />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2 mb-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-900/70 border border-emerald-400/30 text-emerald-100 text-xs font-semibold">
-                <span
-                  className={`w-2 h-2 rounded-full shrink-0 ${
-                    stats.storageMode === 'postgres' ? 'bg-emerald-400' : 'bg-amber-300'
-                  }`}
-                />
-                <span>
-                  {stats.storageMode === 'postgres'
-                    ? 'Neon Postgres Aktif'
-                    : 'Penyimpanan Lokal'}
-                </span>
-              </span>
+            <div className="flex flex-wrap items-center gap-2 mb-1.5">
               <span className="text-xs font-semibold text-emerald-100/80">
                 Ruang Kerja Guru • TKIT Al Madani
               </span>
@@ -97,7 +85,7 @@ export const DashboardPage = () => {
               Studio Kurikulum & Bank Materi Bersama
             </h1>
             <p className="text-xs sm:text-sm font-medium text-emerald-100/85 mt-1.5 max-w-xl leading-relaxed">
-              Seluruh tema, subtema, video, dan kuis tersimpan terpusat agar dapat dipakai ulang bersama oleh semua guru Kelas A1–A3 & B1–B4.
+              Seluruh tema, subtema, video, dan kuis tersimpan terpusat agar dapat dipakai ulang bersama oleh semua guru.
             </p>
           </div>
         </div>
@@ -132,7 +120,7 @@ export const DashboardPage = () => {
       {/* 2. Empat Kartu Metrik Utama yang Ditegaskan (High-Craft Highlighted Information Cards) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         {/* Metrik 1: Tema Pembelajaran */}
-        <div className="bg-sky-50/70 border border-sky-200/90 rounded-2xl p-5 shadow-xs hover:border-sky-300 transition-all flex flex-col justify-between">
+        <div className="bg-sky-50/70 border border-sky-200/90 rounded-2xl p-5 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2 mb-3">
             <span className="text-[11px] font-bold text-sky-800 uppercase tracking-wider">
               Tema Pembelajaran
@@ -155,7 +143,7 @@ export const DashboardPage = () => {
         </div>
 
         {/* Metrik 2: Subtema */}
-        <div className="bg-purple-50/70 border border-purple-200/90 rounded-2xl p-5 shadow-xs hover:border-purple-300 transition-all flex flex-col justify-between">
+        <div className="bg-purple-50/70 border border-purple-200/90 rounded-2xl p-5 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2 mb-3">
             <span className="text-[11px] font-bold text-purple-800 uppercase tracking-wider">
               Subtema Pembelajaran
@@ -178,7 +166,7 @@ export const DashboardPage = () => {
         </div>
 
         {/* Metrik 3: Koleksi Video */}
-        <div className="bg-emerald-50/70 border border-emerald-200/90 rounded-2xl p-5 shadow-xs hover:border-emerald-300 transition-all flex flex-col justify-between">
+        <div className="bg-emerald-50/70 border border-emerald-200/90 rounded-2xl p-5 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2 mb-3">
             <span className="text-[11px] font-bold text-emerald-800 uppercase tracking-wider">
               Koleksi Video
@@ -201,7 +189,7 @@ export const DashboardPage = () => {
         </div>
 
         {/* Metrik 4: Pertanyaan Kuis */}
-        <div className="bg-amber-50/70 border border-amber-200/90 rounded-2xl p-5 shadow-xs hover:border-amber-300 transition-all flex flex-col justify-between">
+        <div className="bg-amber-50/70 border border-amber-200/90 rounded-2xl p-5 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2 mb-3">
             <span className="text-[11px] font-bold text-amber-800 uppercase tracking-wider">
               Pertanyaan Kuis
@@ -271,7 +259,7 @@ export const DashboardPage = () => {
                 </button>
               </div>
               <p className="text-xs text-[#78716C] mt-1 leading-relaxed">
-                Simpan berkas JSON atau muat materi ke laptop kelas lain.
+                Unduh berkas JSON atau unggah materi ke laptop kelas lain.
               </p>
             </div>
           </div>
@@ -284,7 +272,7 @@ export const DashboardPage = () => {
               title="Unduh cadangan materi JSON"
               icon={<MaterialIcon name="download" className="text-base" />}
             >
-              Simpan
+              Unduh
             </Button>
 
             <label className="cursor-pointer">
@@ -297,10 +285,10 @@ export const DashboardPage = () => {
               />
               <span
                 className="duo-btn duo-btn-outline duo-btn-sm !px-3 inline-flex items-center gap-1.5 cursor-pointer"
-                title="Muat berkas cadangan JSON dari komputer"
+                title="Unggah berkas cadangan JSON dari komputer"
               >
                 <MaterialIcon name="upload_file" className="text-base text-emerald-600" />
-                <span>Muat</span>
+                <span>Unggah</span>
               </span>
             </label>
 
