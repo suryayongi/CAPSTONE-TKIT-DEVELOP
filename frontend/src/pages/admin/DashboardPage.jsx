@@ -71,7 +71,7 @@ export const DashboardPage = () => {
     <AdminLayout>
       {/* 1. Studio Header Banner - Simetris & Adaptif di HP, Tablet, dan Laptop */}
       <div className="bg-[#214337] text-white rounded-2xl p-5 sm:p-7 mb-6 shadow-xs border border-[#18342B] flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-        <div className="flex items-start gap-4 min-w-0">
+        <div className="flex items-center gap-4 min-w-0">
           <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/10 border border-white/20 text-white flex items-center justify-center shrink-0 shadow-xs">
             <Icon name="teacher" className="w-9 h-9 sm:w-10 sm:h-10" animated={false} />
           </div>

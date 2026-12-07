@@ -137,7 +137,6 @@ export const SuperAdminAccountsPage = () => {
       prev.some((opt) => opt.toLowerCase() === lower) ? prev : [...prev, clean]
     );
   };
-  const dataSource = usersRes?.source || 'local';
   const curriculumStats = statsRes?.data || { totalThemes: 0, totalVideos: 0 };
 
   const activeTeachersCount = allUsers.filter((u) => u.is_active).length;
@@ -388,16 +387,7 @@ export const SuperAdminAccountsPage = () => {
           </div>
           <div>
             <div className="inline-flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-300 mb-1.5">
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  dataSource === 'postgres' ? 'bg-emerald-400' : 'bg-amber-300'
-                }`}
-              />
               <span>Portal Khusus Super Admin TKIT Al Madani</span>
-              <span>•</span>
-              <span className={dataSource === 'postgres' ? 'text-emerald-300' : 'text-amber-200'}>
-                {dataSource === 'postgres' ? 'PostgreSQL Neon Aktif' : 'Penyimpanan Lokal'}
-              </span>
             </div>
             <h1 className="font-duo-display text-2xl sm:text-3xl font-bold text-white tracking-tight leading-tight">
               Pusat Pengelolaan Akun Guru
