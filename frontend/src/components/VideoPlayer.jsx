@@ -54,13 +54,9 @@ export const VideoPlayer = forwardRef(({
   const [isPlayerReady, setIsPlayerReady] = useState(false);
   const [isNativeFullscreen, setIsNativeFullscreen] = useState(false);
   const [isPseudoFullscreen, setIsPseudoFullscreen] = useState(false);
-  const [isPortraitViewport, setIsPortraitViewport] = useState(() =>
-    typeof window !== 'undefined' ? window.innerHeight > window.innerWidth : false
-  );
   const [areControlsVisible, setAreControlsVisible] = useState(true);
 
   const isFullscreen = isNativeFullscreen || isPseudoFullscreen;
-  const isCssRotatedLandscape = isPseudoFullscreen && isPortraitViewport;
 
   const lockLandscapeOrientation = useCallback(() => {
     try {
@@ -131,9 +127,6 @@ export const VideoPlayer = forwardRef(({
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    const updateViewportOrientation = () => {
-      setIsPortraitViewport(window.innerHeight > window.innerWidth);
-    };
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         setIsPseudoFullscreen(false);
@@ -141,14 +134,9 @@ export const VideoPlayer = forwardRef(({
       }
     };
 
-    updateViewportOrientation();
-    window.addEventListener('resize', updateViewportOrientation);
-    window.addEventListener('orientationchange', updateViewportOrientation);
     window.addEventListener('keydown', handleKeyDown);
     return () => {
       document.body.style.overflow = prevOverflow;
-      window.removeEventListener('resize', updateViewportOrientation);
-      window.removeEventListener('orientationchange', updateViewportOrientation);
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isPseudoFullscreen, unlockOrientation]);
@@ -352,16 +340,14 @@ export const VideoPlayer = forwardRef(({
     (e) => {
       if (!playerRef.current || typeof playerRef.current.seekTo !== 'function') return;
       const rect = e.currentTarget.getBoundingClientRect();
-      const ratio = isCssRotatedLandscape
-        ? Math.min(1, Math.max(0, (e.clientY - rect.top) / (rect.height || 1)))
-        : Math.min(1, Math.max(0, (e.clientX - rect.left) / (rect.width || 1)));
+      const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / (rect.width || 1)));
       const targetTime = ratio * totalDuration;
       try {
         playerRef.current.seekTo(targetTime, true);
         setCurrentTime(targetTime);
       } catch {}
     },
-    [totalDuration, isCssRotatedLandscape]
+    [totalDuration]
   );
 
   const handleMarkerClick = useCallback(
@@ -430,7 +416,6 @@ export const VideoPlayer = forwardRef(({
       }
     }
 
-    setIsPortraitViewport(window.innerHeight > window.innerWidth);
     setIsPseudoFullscreen(true);
     setAreControlsVisible(true);
     lockLandscapeOrientation();
@@ -445,22 +430,10 @@ export const VideoPlayer = forwardRef(({
         ref={containerRef}
         onMouseMove={resetControlsTimeout}
         onTouchStart={resetControlsTimeout}
-        style={
-          isCssRotatedLandscape
-            ? {
-                width: '100dvh',
-                height: '100dvw',
-                transform: 'translateX(100dvw) rotate(90deg)',
-                transformOrigin: 'top left'
-              }
-            : undefined
-        }
-        className={`relative overflow-hidden bg-black select-none ${
-          isCssRotatedLandscape
-            ? 'fixed top-0 left-0 z-[100] !rounded-none !border-0'
-            : isFullscreen
-            ? 'fixed inset-0 w-full h-dvh z-[100] !rounded-none !border-0'
-            : 'duo-card flex flex-col border-2 border-[#E5E5E5] isolate z-10'
+        className={`overflow-hidden bg-black select-none ${
+          isFullscreen
+            ? 'fixed inset-0 w-screen h-dvh z-[9999] !rounded-none !border-0 flex flex-col justify-center'
+            : 'relative duo-card flex flex-col border-2 border-[#E5E5E5] isolate z-10'
         }`}
       >
         {/* Area Layar Video Player */}

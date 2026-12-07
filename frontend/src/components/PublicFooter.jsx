@@ -18,7 +18,7 @@ export const PublicFooter = () => {
                 <span className="text-[#10B981]">Madani</span>
               </span>
               <p className="text-xs font-bold text-[#777777] mt-1">
-                TKIT Al Madani
+                TKIT Al Madani 
               </p>
             </div>
           </div>
