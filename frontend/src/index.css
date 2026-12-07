@@ -655,8 +655,9 @@
   will-change: transform;
 }
 
-.animate-mascot-waddle:hover {
-  animation-duration: 1.5s;
+.animate-mascot-waddle:hover,
+.animate-mascot-waddle:hover * {
+  animation-play-state: paused;
 }
 
 .animate-bubble-float {

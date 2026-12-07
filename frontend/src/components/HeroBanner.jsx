@@ -45,7 +45,7 @@ export const HeroBanner = ({
 
           {/* Maskot Vector SVG */}
           <div style={{ filter: 'drop-shadow(0 12px 24px rgba(0, 0, 0, 0.15))' }}>
-            <Icon name="mascot" className="w-40 h-40 sm:w-52 sm:h-52 md:w-56 md:h-56 lg:w-72 lg:h-72" />
+            <Icon name="mascot" className="w-40 h-40 sm:w-52 sm:h-52 md:w-56 md:h-56 lg:w-72 lg:h-72" animated={false} />
           </div>
         </div>
       </div>

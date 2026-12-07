@@ -37,7 +37,7 @@ export const PublicHeader = () => {
               icon={<MaterialIcon name="school" className="text-base sm:text-lg text-[#2D6A4F]" />}
               className="!px-2.5 sm:!px-3.5"
             >
-              <span>{isAuth ? (user.role === 'SUPER_ADMIN' ? 'Super Admin' : 'Studio Guru') : 'Ruang Guru'}</span>
+              <span>{isAuth ? (user.role === 'SUPER_ADMIN' ? 'Super Admin' : 'Studio Guru') : 'Login'}</span>
             </Button>
           </Link>
         </div>

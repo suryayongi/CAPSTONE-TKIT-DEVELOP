@@ -6,6 +6,7 @@ import {
   Button,
   ConfirmModal,
   EmptyState,
+  PlottingCombobox,
   useToast
 } from '../../components';
 import { MaterialIcon } from '../../utils/icons';
@@ -45,7 +46,8 @@ export const SuperAdminAccountsPage = () => {
   const [namaLengkap, setNamaLengkap] = useState('');
   const [username, setUsername] = useState('');
   const [usernameTouched, setUsernameTouched] = useState(false);
-  const [jabatanKelas, setJabatanKelas] = useState('Guru');
+  const [jabatanKelas, setJabatanKelas] = useState('');
+  const [customPlottingOptions, setCustomPlottingOptions] = useState([]);
   const [role, setRole] = useState('GURU');
   const [password, setPassword] = useState('');
   const [showCreatePass, setShowCreatePass] = useState(false);
@@ -107,6 +109,34 @@ export const SuperAdminAccountsPage = () => {
   });
 
   const allUsers = useMemo(() => usersRes?.data || [], [usersRes?.data]);
+
+  const plottingOptions = useMemo(() => {
+    const map = new Map();
+    const addOption = (raw) => {
+      const clean = String(raw || '').trim();
+      if (!clean) return;
+      const key = clean.toLowerCase();
+      if (!map.has(key)) {
+        map.set(key, clean);
+      }
+    };
+
+    CLASS_PLOTS.forEach((cls) => addOption(`Kelas ${cls}`));
+    addOption('Guru');
+    allUsers.forEach((u) => addOption(u.jabatan_kelas));
+    customPlottingOptions.forEach((opt) => addOption(opt));
+
+    return Array.from(map.values());
+  }, [allUsers, customPlottingOptions]);
+
+  const rememberPlottingOption = (value) => {
+    const clean = String(value || '').trim();
+    if (!clean) return;
+    const lower = clean.toLowerCase();
+    setCustomPlottingOptions((prev) =>
+      prev.some((opt) => opt.toLowerCase() === lower) ? prev : [...prev, clean]
+    );
+  };
   const dataSource = usersRes?.source || 'local';
   const curriculumStats = statsRes?.data || { totalThemes: 0, totalVideos: 0 };
 
@@ -207,6 +237,8 @@ export const SuperAdminAccountsPage = () => {
       return;
     }
 
+    rememberPlottingOption(cleanJabatan);
+
     setLastCreatedCreds({
       nama_lengkap: cleanName,
       username: cleanUser,
@@ -220,7 +252,7 @@ export const SuperAdminAccountsPage = () => {
     setUsernameTouched(false);
     setPassword('');
     setRole('GURU');
-    setJabatanKelas('Guru');
+    setJabatanKelas('');
 
     queryClient.invalidateQueries({ queryKey: ['adminUsers'] });
     showToast(res.message || 'Akun guru berhasil ditambahkan.', 'success');
@@ -294,11 +326,12 @@ export const SuperAdminAccountsPage = () => {
       return;
     }
 
+    const cleanEditJabatan = editJabatan.trim() || 'Guru';
     setIsUpdating(true);
     const res = await userService.updateUser({
       id: editTargetUser.id,
       nama_lengkap: editNama.trim(),
-      jabatan_kelas: editJabatan.trim() || 'Guru',
+      jabatan_kelas: cleanEditJabatan,
       role: editRole,
       is_active: editActive
     });
@@ -309,6 +342,7 @@ export const SuperAdminAccountsPage = () => {
       return;
     }
 
+    rememberPlottingOption(cleanEditJabatan);
     setEditTargetUser(null);
     queryClient.invalidateQueries({ queryKey: ['adminUsers'] });
     showToast(res.message, 'success');
@@ -418,13 +452,35 @@ export const SuperAdminAccountsPage = () => {
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-2xl p-5">
-          <span className="text-xs font-semibold text-slate-500">Akun Dinonaktifkan</span>
+        <div
+          className={`border rounded-2xl p-5 transition-colors ${
+            inactiveCount > 0
+              ? 'bg-rose-50/80 border-rose-200'
+              : 'bg-white border-slate-200'
+          }`}
+        >
+          <span
+            className={`text-xs font-semibold ${
+              inactiveCount > 0 ? 'text-rose-800' : 'text-slate-500'
+            }`}
+          >
+            Akun Dinonaktifkan
+          </span>
           <div className="flex items-baseline gap-2 mt-2">
-            <span className="font-mono tabular-nums text-3xl font-bold text-slate-800">
+            <span
+              className={`font-mono tabular-nums text-3xl font-bold ${
+                inactiveCount > 0 ? 'text-rose-950' : 'text-slate-800'
+              }`}
+            >
               {inactiveCount}
             </span>
-            <span className="text-xs font-medium text-slate-500">Nonaktif</span>
+            <span
+              className={`text-xs font-medium ${
+                inactiveCount > 0 ? 'text-rose-700' : 'text-slate-500'
+              }`}
+            >
+              Nonaktif
+            </span>
           </div>
         </div>
 
@@ -641,23 +697,15 @@ export const SuperAdminAccountsPage = () => {
               <label htmlFor="create-jabatan" className="block text-sm font-semibold text-slate-700">
                 Plotting Kelas / Keterangan
               </label>
-              <input
+              <PlottingCombobox
                 id="create-jabatan"
                 name="jabatan_kelas"
-                type="text"
-                list="plotting-kelas-options"
-                maxLength={80}
                 value={jabatanKelas}
-                onChange={(e) => setJabatanKelas(e.target.value)}
-                placeholder="Pilih atau ketik (misal: Kelas A1)"
-                className="pjj-field-control w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 focus:outline-none focus:bg-white focus:border-emerald-600"
+                onChange={setJabatanKelas}
+                options={plottingOptions}
+                placeholder="Pilih dari daftar atau ketik baru (misal: Kelas A1)"
+                maxLength={80}
               />
-              <datalist id="plotting-kelas-options">
-                {CLASS_PLOTS.map((cls) => (
-                  <option key={cls} value={`Kelas ${cls}`} />
-                ))}
-                <option value="Guru" />
-              </datalist>
             </div>
 
             <fieldset className="space-y-2">
@@ -869,26 +917,52 @@ export const SuperAdminAccountsPage = () => {
                   {filteredUsers.map((u) => {
                     const isSelf = currentUser?.id === u.id;
                     const isAdmin = u.role === 'SUPER_ADMIN';
+                    const isInactive = !u.is_active;
+                    const inactiveCellTint = isInactive
+                      ? '!bg-rose-50/75 group-hover:!bg-rose-100/70'
+                      : '';
 
                     return (
-                      <tr key={u.id}>
-                        <th scope="row" className="font-bold text-slate-800">
+                      <tr
+                        key={u.id}
+                        className={isInactive ? 'group bg-rose-50/75 hover:bg-rose-100/70' : ''}
+                      >
+                        <th
+                          scope="row"
+                          className={`font-bold ${
+                            isInactive
+                              ? `text-slate-500 border-l-4 border-l-rose-400 ${inactiveCellTint}`
+                              : 'text-slate-800'
+                          }`}
+                        >
                           <div className="min-w-[160px]">
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <span>{u.nama_lengkap}</span>
+                              <span
+                                className={
+                                  isInactive
+                                    ? 'text-slate-500 line-through decoration-rose-400/80'
+                                    : ''
+                                }
+                              >
+                                {u.nama_lengkap}
+                              </span>
                               {isSelf && (
                                 <span className="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-600">
                                   Anda
                                 </span>
                               )}
                             </div>
-                            <span className="font-mono text-xs font-medium text-slate-500 block mt-0.5">
+                            <span
+                              className={`font-mono text-xs font-medium block mt-0.5 ${
+                                isInactive ? 'text-slate-400' : 'text-slate-500'
+                              }`}
+                            >
                               @{u.username}
                             </span>
                           </div>
                         </th>
 
-                        <td data-label="Peran & Kelas">
+                        <td data-label="Peran & Kelas" className={inactiveCellTint}>
                           <div className="flex flex-wrap items-center gap-1.5">
                             <span
                               className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg border text-xs font-semibold whitespace-nowrap ${
@@ -918,23 +992,23 @@ export const SuperAdminAccountsPage = () => {
                           </div>
                         </td>
 
-                        <td data-label="Status">
+                        <td data-label="Status" className={inactiveCellTint}>
                           <span
-                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg border text-xs font-semibold whitespace-nowrap ${
+                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg border text-xs whitespace-nowrap ${
                               u.is_active
-                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                : 'bg-slate-100 text-slate-500 border-slate-200'
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 font-semibold'
+                                : 'bg-rose-100 text-rose-800 border-rose-300 font-bold'
                             }`}
                           >
                             <MaterialIcon
-                              name={u.is_active ? 'check_circle' : 'pause_circle'}
+                              name={u.is_active ? 'check_circle' : 'block'}
                               className="text-sm"
                             />
                             <span>{u.is_active ? 'Aktif' : 'Nonaktif'}</span>
                           </span>
                         </td>
 
-                        <td data-label="Aksi" className="text-right">
+                        <td data-label="Aksi" className={`text-right ${inactiveCellTint}`}>
                           <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
                             <button
                               type="button"
@@ -960,7 +1034,11 @@ export const SuperAdminAccountsPage = () => {
                                 <button
                                   type="button"
                                   onClick={() => handleToggleActive(u)}
-                                  className="w-9 h-9 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 inline-flex items-center justify-center transition-colors cursor-pointer"
+                                  className={`w-9 h-9 rounded-lg border inline-flex items-center justify-center transition-colors cursor-pointer ${
+                                    u.is_active
+                                      ? 'border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-300 text-slate-600 hover:text-rose-700'
+                                      : 'border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-700'
+                                  }`}
                                   title={u.is_active ? 'Nonaktifkan Akun' : 'Aktifkan Akun'}
                                 >
                                   <MaterialIcon
@@ -1162,14 +1240,14 @@ export const SuperAdminAccountsPage = () => {
               <label htmlFor="edit-jabatan" className="text-sm font-semibold text-slate-700">
                 Plotting Kelas Mengajar
               </label>
-              <input
+              <PlottingCombobox
                 id="edit-jabatan"
-                type="text"
-                list="plotting-kelas-options"
+                name="edit_jabatan_kelas"
                 value={editJabatan}
-                onChange={(e) => setEditJabatan(e.target.value)}
-                placeholder="Pilih atau ketik (misal: Kelas A1)"
-                className="pjj-field-control w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 focus:outline-none focus:bg-white focus:border-emerald-600"
+                onChange={setEditJabatan}
+                options={plottingOptions}
+                placeholder="Pilih dari daftar atau ketik baru (misal: Kelas A1)"
+                maxLength={80}
               />
             </div>
 

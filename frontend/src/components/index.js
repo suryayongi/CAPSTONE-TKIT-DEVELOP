@@ -34,3 +34,4 @@ export * from './Alert';
 export * from './ClosingGameOverlay';
 export * from './PjjCheckinOverlay';
 export * from './ClosingGameForm';
+export * from './PlottingCombobox';
