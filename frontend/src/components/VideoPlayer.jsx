@@ -52,8 +52,36 @@ export const VideoPlayer = forwardRef(({
   const [totalDuration, setTotalDuration] = useState(duration);
   const [hasError, setHasError] = useState(false);
   const [isPlayerReady, setIsPlayerReady] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isNativeFullscreen, setIsNativeFullscreen] = useState(false);
+  const [isPseudoFullscreen, setIsPseudoFullscreen] = useState(false);
+  const [isPortraitViewport, setIsPortraitViewport] = useState(() =>
+    typeof window !== 'undefined' ? window.innerHeight > window.innerWidth : false
+  );
   const [areControlsVisible, setAreControlsVisible] = useState(true);
+
+  const isFullscreen = isNativeFullscreen || isPseudoFullscreen;
+  const isCssRotatedLandscape = isPseudoFullscreen && isPortraitViewport;
+
+  const lockLandscapeOrientation = useCallback(() => {
+    try {
+      const lockFn = window.screen?.orientation?.lock;
+      if (typeof lockFn === 'function') {
+        const res = lockFn.call(window.screen.orientation, 'landscape');
+        if (res && typeof res.catch === 'function') {
+          res.catch(() => {});
+        }
+      }
+    } catch {}
+  }, []);
+
+  const unlockOrientation = useCallback(() => {
+    try {
+      const unlockFn = window.screen?.orientation?.unlock;
+      if (typeof unlockFn === 'function') {
+        unlockFn.call(window.screen.orientation);
+      }
+    } catch {}
+  }, []);
 
   // Auto-hide controls timer di mode Fullscreen (Hanya untuk Mode Siswa; Mode Studio selalu tampil agar tombol aksi utama tidak pernah hilang)
   const resetControlsTimeout = useCallback(() => {
@@ -68,21 +96,64 @@ export const VideoPlayer = forwardRef(({
     }
   }, [isPlaying, isFullscreen, isStudioMode]);
 
-  // Pantau perubahan status Fullscreen browser
+  // Pantau perubahan status Fullscreen browser (termasuk webkit) & orientasi layar HP
   useEffect(() => {
     const handleFullscreenChange = () => {
-      const fsActive = Boolean(document.fullscreenElement);
-      setIsFullscreen(fsActive);
-      setAreControlsVisible(true);
-      if (onFullscreenChange) {
-        onFullscreenChange(fsActive);
+      const fsActive = Boolean(
+        document.fullscreenElement || document.webkitFullscreenElement
+      );
+      setIsNativeFullscreen(fsActive);
+      if (fsActive) {
+        setIsPseudoFullscreen(false);
+        lockLandscapeOrientation();
+      } else {
+        unlockOrientation();
       }
+      setAreControlsVisible(true);
     };
     document.addEventListener('fullscreenchange', handleFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
     return () => {
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      document.removeEventListener('webkitfullscreenchange', handleFullscreenChange);
     };
-  }, [onFullscreenChange]);
+  }, [lockLandscapeOrientation, unlockOrientation]);
+
+  // Sinkronkan callback onFullscreenChange, scroll body, tombol Escape & orientasi viewport
+  useEffect(() => {
+    if (onFullscreenChange) {
+      onFullscreenChange(isFullscreen);
+    }
+  }, [isFullscreen, onFullscreenChange]);
+
+  useEffect(() => {
+    if (!isPseudoFullscreen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const updateViewportOrientation = () => {
+      setIsPortraitViewport(window.innerHeight > window.innerWidth);
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setIsPseudoFullscreen(false);
+        unlockOrientation();
+      }
+    };
+
+    updateViewportOrientation();
+    window.addEventListener('resize', updateViewportOrientation);
+    window.addEventListener('orientationchange', updateViewportOrientation);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('resize', updateViewportOrientation);
+      window.removeEventListener('orientationchange', updateViewportOrientation);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isPseudoFullscreen, unlockOrientation]);
+
+  useEffect(() => () => unlockOrientation(), [unlockOrientation]);
 
   // Update visibilitas kontrol saat pause / play
   useEffect(() => {
@@ -281,15 +352,16 @@ export const VideoPlayer = forwardRef(({
     (e) => {
       if (!playerRef.current || typeof playerRef.current.seekTo !== 'function') return;
       const rect = e.currentTarget.getBoundingClientRect();
-      const clickX = e.clientX - rect.left;
-      const ratio = Math.min(1, Math.max(0, clickX / rect.width));
+      const ratio = isCssRotatedLandscape
+        ? Math.min(1, Math.max(0, (e.clientY - rect.top) / (rect.height || 1)))
+        : Math.min(1, Math.max(0, (e.clientX - rect.left) / (rect.width || 1)));
       const targetTime = ratio * totalDuration;
       try {
         playerRef.current.seekTo(targetTime, true);
         setCurrentTime(targetTime);
       } catch {}
     },
-    [totalDuration]
+    [totalDuration, isCssRotatedLandscape]
   );
 
   const handleMarkerClick = useCallback(
@@ -328,18 +400,41 @@ export const VideoPlayer = forwardRef(({
     }
   }, [currentTime, isFullscreen, isStudioMode, onCaptureTimestamp, onToggleStudioDrawer]);
 
-  const toggleFullscreen = useCallback(() => {
-    if (!containerRef.current) return;
-    if (!document.fullscreenElement) {
-      if (containerRef.current.requestFullscreen) {
-        containerRef.current.requestFullscreen().catch(() => {});
+  const toggleFullscreen = useCallback(async () => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const nativeFsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (nativeFsEl || isPseudoFullscreen) {
+      if (nativeFsEl) {
+        const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+        if (typeof exitFs === 'function') {
+          try {
+            await exitFs.call(document);
+          } catch {}
+        }
       }
-    } else {
-      if (document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {});
+      setIsPseudoFullscreen(false);
+      unlockOrientation();
+      return;
+    }
+
+    const requestFs = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (typeof requestFs === 'function') {
+      try {
+        await requestFs.call(el);
+        lockLandscapeOrientation();
+        return;
+      } catch {
+        // Fallback ke pseudo-fullscreen untuk browser HP (mis. iOS Safari) yang menolak Fullscreen API pada div
       }
     }
-  }, []);
+
+    setIsPortraitViewport(window.innerHeight > window.innerWidth);
+    setIsPseudoFullscreen(true);
+    setAreControlsVisible(true);
+    lockLandscapeOrientation();
+  }, [isPseudoFullscreen, lockLandscapeOrientation, unlockOrientation]);
 
   const progressPercent = Math.min(100, Math.max(0, (currentTime / (totalDuration || 1)) * 100));
   const showControls = isStudioMode ? true : areControlsVisible;
@@ -350,9 +445,21 @@ export const VideoPlayer = forwardRef(({
         ref={containerRef}
         onMouseMove={resetControlsTimeout}
         onTouchStart={resetControlsTimeout}
+        style={
+          isCssRotatedLandscape
+            ? {
+                width: '100dvh',
+                height: '100dvw',
+                transform: 'translateX(100dvw) rotate(90deg)',
+                transformOrigin: 'top left'
+              }
+            : undefined
+        }
         className={`relative overflow-hidden bg-black select-none ${
-          isFullscreen
-            ? 'fixed inset-0 w-full h-dvh z-50 !rounded-none !border-0'
+          isCssRotatedLandscape
+            ? 'fixed top-0 left-0 z-[100] !rounded-none !border-0'
+            : isFullscreen
+            ? 'fixed inset-0 w-full h-dvh z-[100] !rounded-none !border-0'
             : 'duo-card flex flex-col border-2 border-[#E5E5E5] isolate z-10'
         }`}
       >

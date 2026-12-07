@@ -61,7 +61,7 @@ export const LoginPage = () => {
           {/* Header Card */}
           <div className="text-center mb-6">
             <div className="w-20 h-20 rounded-2xl bg-sky-50 border border-sky-200/80 flex items-center justify-center mx-auto mb-3 shadow-xs">
-              <Icon name="teacher" className="w-16 h-16" />
+              <Icon name="teacher" className="w-16 h-16" animated={false} />
             </div>
             <h1 className="font-duo-display text-2xl sm:text-3xl font-bold text-slate-800">
               Masuk Ruang Guru

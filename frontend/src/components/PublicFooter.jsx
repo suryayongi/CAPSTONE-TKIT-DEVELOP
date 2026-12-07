@@ -18,7 +18,7 @@ export const PublicFooter = () => {
                 <span className="text-[#10B981]">Madani</span>
               </span>
               <p className="text-xs font-bold text-[#777777] mt-1">
-                TKIT Al Madani • Tanjung Agung, Kab. Muara Enim, Sumatera Selatan
+                TKIT Al Madani
               </p>
             </div>
           </div>
@@ -69,16 +69,6 @@ export const PublicFooter = () => {
               Penyusunan materi tema, subtema, pertanyaan kuis interaktif, dan pembacaan suara otomatis Bahasa Indonesia dikelola oleh Guru TKIT Al Madani.
             </p>
           </div>
-        </div>
-        <div className="mt-6 text-right">
-          <Button
-            size="md"
-            variant="secondary"
-            onClick={() => setIsAttributionOpen(false)}
-            icon={<MaterialIcon name="check" className="text-lg" />}
-          >
-            Mengerti
-          </Button>
         </div>
       </Modal>
     </>

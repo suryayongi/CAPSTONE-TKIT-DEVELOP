@@ -78,7 +78,7 @@ export const AdminHeader = ({
             {isSuperAdmin ? (
               <MaterialIcon name="admin_panel_settings" className="text-lg sm:text-xl" />
             ) : (
-              <Icon name="teacher" className="w-6 h-6 sm:w-7 sm:h-7" />
+              <Icon name="teacher" className="w-6 h-6 sm:w-7 sm:h-7" animated={false} />
             )}
           </div>
           <div className="flex flex-col text-left sm:text-right min-w-0">
