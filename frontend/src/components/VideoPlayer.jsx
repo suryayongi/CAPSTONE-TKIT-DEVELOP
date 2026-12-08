@@ -124,8 +124,13 @@ export const VideoPlayer = forwardRef(({
 
   useEffect(() => {
     if (!isPseudoFullscreen) return undefined;
-    const prevOverflow = document.body.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlBg = document.documentElement.style.backgroundColor;
+    const prevBodyBg = document.body.style.backgroundColor;
+
     document.body.style.overflow = 'hidden';
+    document.documentElement.style.backgroundColor = '#000000';
+    document.body.style.backgroundColor = '#000000';
 
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
@@ -136,7 +141,9 @@ export const VideoPlayer = forwardRef(({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.backgroundColor = prevHtmlBg;
+      document.body.style.backgroundColor = prevBodyBg;
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isPseudoFullscreen, unlockOrientation]);
@@ -203,6 +210,19 @@ export const VideoPlayer = forwardRef(({
           playerRef.current.destroy();
         }
 
+        const disableCaptions = (target) => {
+          try {
+            if (typeof target?.unloadModule === 'function') {
+              target.unloadModule('captions');
+              target.unloadModule('cc');
+            }
+            if (typeof target?.setOption === 'function') {
+              target.setOption('captions', 'track', {});
+              target.setOption('cc', 'track', {});
+            }
+          } catch {}
+        };
+
         playerRef.current = new window.YT.Player(mountIdRef.current, {
           videoId,
           playerVars: {
@@ -211,6 +231,7 @@ export const VideoPlayer = forwardRef(({
             rel: 0,
             modestbranding: 1,
             playsinline: 1,
+            cc_load_policy: 0,
             iv_load_policy: 3,
             disablekb: 1,
             fs: 0
@@ -218,6 +239,7 @@ export const VideoPlayer = forwardRef(({
           events: {
             onReady: (event) => {
               if (!isMounted) return;
+              disableCaptions(event.target);
               setIsPlayerReady(true);
               const dur = event.target.getDuration();
               if (dur && dur > 0) {
@@ -225,8 +247,18 @@ export const VideoPlayer = forwardRef(({
               }
               setIsMuted(Boolean(event.target.isMuted && event.target.isMuted()));
             },
+            onApiChange: (event) => {
+              if (!isMounted) return;
+              disableCaptions(event.target);
+            },
             onStateChange: (event) => {
               if (!isMounted) return;
+              if (
+                event.data === window.YT.PlayerState.PLAYING ||
+                event.data === window.YT.PlayerState.BUFFERING
+              ) {
+                disableCaptions(event.target);
+              }
               if (event.data === window.YT.PlayerState.PLAYING) {
                 setIsPlaying(true);
               } else if (event.data === window.YT.PlayerState.PAUSED) {
@@ -432,7 +464,7 @@ export const VideoPlayer = forwardRef(({
         onTouchStart={resetControlsTimeout}
         className={`overflow-hidden bg-black select-none ${
           isFullscreen
-            ? 'fixed inset-0 w-screen h-dvh z-[9999] !rounded-none !border-0 flex flex-col justify-center'
+            ? 'fixed inset-0 z-[9999] !m-0 !rounded-none !border-0 flex flex-col justify-center'
             : 'relative duo-card flex flex-col border-2 border-[#E5E5E5] isolate z-10'
         }`}
       >
