@@ -19,29 +19,31 @@ const CloudSvg = ({ className = '', fill = '#FFFFFF', cute = false }) => (
 );
 
 const SmilingSunSvg = ({ className = '' }) => (
-  <div className={`relative ${className}`} aria-hidden="true">
-    <svg viewBox="0 0 130 130" fill="none" className="w-full h-full madani-bg-spin-slow">
-      {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg) => (
-        <rect
-          key={deg}
-          x="60"
-          y="4"
-          width="10"
-          height="20"
-          rx="5"
-          fill="#FACC15"
-          transform={`rotate(${deg} 65 65)`}
-        />
-      ))}
-    </svg>
-    <svg viewBox="0 0 130 130" fill="none" className="absolute inset-0 w-full h-full">
-      <circle cx="65" cy="65" r="34" fill="#FDE047" stroke="#F59E0B" strokeWidth="3" />
-      <circle cx="53" cy="61" r="3.6" fill="#78350F" />
-      <circle cx="77" cy="61" r="3.6" fill="#78350F" />
-      <circle cx="46" cy="68" r="5" fill="#FB7185" fillOpacity="0.55" />
-      <circle cx="84" cy="68" r="5" fill="#FB7185" fillOpacity="0.55" />
-      <path d="M56 71Q65 80 74 71" stroke="#78350F" strokeWidth="3" strokeLinecap="round" />
-    </svg>
+  <div className={className} aria-hidden="true">
+    <div className="relative w-full h-full">
+      <svg viewBox="0 0 130 130" fill="none" className="w-full h-full madani-bg-spin-slow">
+        {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg) => (
+          <rect
+            key={deg}
+            x="60"
+            y="4"
+            width="10"
+            height="20"
+            rx="5"
+            fill="#FACC15"
+            transform={`rotate(${deg} 65 65)`}
+          />
+        ))}
+      </svg>
+      <svg viewBox="0 0 130 130" fill="none" className="absolute inset-0 w-full h-full">
+        <circle cx="65" cy="65" r="34" fill="#FDE047" stroke="#F59E0B" strokeWidth="3" />
+        <circle cx="53" cy="61" r="3.6" fill="#78350F" />
+        <circle cx="77" cy="61" r="3.6" fill="#78350F" />
+        <circle cx="46" cy="68" r="5" fill="#FB7185" fillOpacity="0.55" />
+        <circle cx="84" cy="68" r="5" fill="#FB7185" fillOpacity="0.55" />
+        <path d="M56 71Q65 80 74 71" stroke="#78350F" strokeWidth="3" strokeLinecap="round" />
+      </svg>
+    </div>
   </div>
 );
 
@@ -222,16 +224,16 @@ export const ThemedBackground = ({ themeId = 'default' }) => {
             <path d="M74 160 A66 66 0 0 1 206 160" stroke="#38BDF8" strokeWidth="14" strokeLinecap="round" />
           </svg>
 
-          {/* Matahari tersenyum berputar ceria */}
-          <SmilingSunSvg className="absolute right-3 sm:right-8 top-16 w-20 sm:w-28 opacity-90" />
+          {/* Matahari tersenyum berputar ceria di pojok kanan atas */}
+          <SmilingSunSvg className="absolute right-4 sm:right-8 top-20 w-20 sm:w-24 opacity-90" />
 
-          {/* Awan melintas langit */}
+          {/* Awan melintas langit (tersebar rapi di beberapa ketinggian) */}
           <CloudSvg cute className="absolute top-24 left-0 w-36 sm:w-44 opacity-90 madani-cruise-right" />
-          <CloudSvg className="absolute top-52 left-0 w-32 sm:w-40 opacity-85 madani-cruise-left" />
-          <CloudSvg cute className="absolute bottom-36 left-0 w-36 opacity-85 madani-cruise-right-slow" />
+          <CloudSvg className="absolute top-64 left-0 w-32 sm:w-40 opacity-85 madani-cruise-left" />
+          <CloudSvg cute className="absolute bottom-32 left-0 w-36 opacity-85 madani-cruise-right-slow" />
 
           {/* Burung kecil mengepakkan sayap terbang melintas */}
-          <BirdSvg className="absolute top-36 left-0 w-12 sm:w-14 opacity-85 madani-cruise-right" color="#38BDF8" wingColor="#0284C7" />
+          <BirdSvg className="absolute top-40 left-0 w-12 sm:w-14 opacity-85 madani-cruise-right-slow" color="#38BDF8" wingColor="#0284C7" />
           <BirdSvg className="absolute top-[55%] left-0 w-11 sm:w-13 opacity-80 madani-cruise-left-fast" color="#F472B6" wingColor="#DB2777" flip />
 
           {/* Balon warna-warni melayang naik-turun di kiri & kanan */}
@@ -257,7 +259,7 @@ export const ThemedBackground = ({ themeId = 'default' }) => {
       {/* 2. TAMAN & ALAM (SEMESTER GANJIL) — Kupu-kupu mengepak, lebah, bunga & bukit */}
       {themeId === 'taman_hewan' && (
         <>
-          <SmilingSunSvg className="absolute right-4 sm:right-8 top-16 w-20 sm:w-24 opacity-85" />
+          <SmilingSunSvg className="absolute right-4 sm:right-8 top-20 w-20 sm:w-24 opacity-85" />
           <CloudSvg className="absolute top-24 left-0 w-36 opacity-90 madani-cruise-right-slow" />
           <CloudSvg cute className="absolute top-44 left-0 w-32 opacity-85 madani-cruise-left" />
 

@@ -1130,30 +1130,3 @@ body.madani-modal-open .madani-yt-mount iframe,
 .madani-wave-slide { animation: madaniWaveSlide 8s ease-in-out infinite; }
 .madani-lantern-glow { animation: madaniLanternGlow 3s ease-in-out infinite; }
 .madani-bg-spin-slow { animation: madaniBgSpinSlow 26s linear infinite; }
-
-@media (prefers-reduced-motion: reduce) {
-  .madani-bg-drift-slow,
-  .madani-bg-drift-reverse,
-  .madani-cruise-right,
-  .madani-cruise-right-slow,
-  .madani-cruise-left,
-  .madani-cruise-left-fast,
-  .madani-bg-float,
-  .madani-bg-float-delay,
-  .madani-bee-bob,
-  .madani-wing-flap,
-  .madani-bg-sway,
-  .madani-bg-sway-delay,
-  .madani-bg-twinkle,
-  .madani-bg-twinkle-delay,
-  .madani-bubble-rise,
-  .madani-bubble-rise-2,
-  .madani-bubble-rise-3,
-  .madani-leaf-fall,
-  .madani-leaf-fall-2,
-  .madani-wave-slide,
-  .madani-lantern-glow,
-  .madani-bg-spin-slow {
-    animation: none !important;
-  }
-}
