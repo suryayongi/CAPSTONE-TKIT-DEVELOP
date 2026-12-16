@@ -10,8 +10,10 @@ import {
   BackButton,
   Breadcrumb,
   SubthemeFilterTabs,
-  EmptyState
+  EmptyState,
+  ThemedBackground
 } from '../components';
+import { getVisualThemeMeta } from '../utils/visualThemes';
 import { Icon, MaterialIcon } from '../utils/icons';
 
 export const ThemeDetailPage = () => {
@@ -29,6 +31,7 @@ export const ThemeDetailPage = () => {
   });
 
   const siteConfig = configRes?.data || {};
+  const activeVisualTheme = getVisualThemeMeta(siteConfig.visual_theme);
   const theme = themeRes?.data;
   const subGroups = (theme && theme.subthemes) || [];
   const bgHex = theme?.warna_tema || theme?.warna_hex || '#0EA5E9';
@@ -53,8 +56,10 @@ export const ThemeDetailPage = () => {
       : subGroups.filter((g) => g.id === selectedSubthemeId);
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-[#FBF9F5]">
-      <div>
+    <div className={`min-h-screen flex flex-col justify-between relative ${activeVisualTheme.bgClass} transition-colors duration-500`}>
+      <ThemedBackground themeId={activeVisualTheme.id} />
+
+      <div className="relative z-10">
         <PublicHeader siteConfig={siteConfig} />
 
         <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-6 sm:py-8">
@@ -216,7 +221,9 @@ export const ThemeDetailPage = () => {
         </main>
       </div>
 
-      <PublicFooter siteConfig={siteConfig} />
+      <div className="relative z-10">
+        <PublicFooter siteConfig={siteConfig} />
+      </div>
     </div>
   );
 };

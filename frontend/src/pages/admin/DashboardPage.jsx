@@ -8,6 +8,7 @@ import {
   BackupHelpModal,
   useToast
 } from '../../components';
+import { VISUAL_THEMES } from '../../utils/visualThemes';
 import { Icon, MaterialIcon } from '../../utils/icons';
 import { curriculumService } from '../../services/curriculumService';
 
@@ -17,11 +18,39 @@ export const DashboardPage = () => {
   const fileInputRef = useRef(null);
   const [isResetConfirmOpen, setIsResetConfirmOpen] = useState(false);
   const [isBackupHelpOpen, setIsBackupHelpOpen] = useState(false);
+  const [savingThemeId, setSavingThemeId] = useState(null);
 
   const { data: statsData } = useQuery({
     queryKey: ['adminStats'],
     queryFn: () => curriculumService.getStats()
   });
+
+  const { data: siteConfigData } = useQuery({
+    queryKey: ['siteConfig'],
+    queryFn: () => curriculumService.getSiteConfig()
+  });
+
+  const activeVisualThemeId = siteConfigData?.data?.visual_theme || 'default';
+
+  const handleSelectVisualTheme = async (theme) => {
+    if (savingThemeId || theme.id === activeVisualThemeId) return;
+    setSavingThemeId(theme.id);
+    try {
+      const res = await curriculumService.saveSiteConfig({ visual_theme: theme.id });
+      if (res.success) {
+        queryClient.setQueryData(['siteConfig'], (old) => ({
+          ...(old || { success: true }),
+          data: { ...(old?.data || {}), visual_theme: theme.id }
+        }));
+        queryClient.invalidateQueries({ queryKey: ['siteConfig'] });
+        showToast(`Tema suasana layar anak diubah ke "${theme.label}".`, 'success');
+      } else {
+        showToast(res.message || 'Gagal mengubah tema tampilan.', 'error');
+      }
+    } finally {
+      setSavingThemeId(null);
+    }
+  };
 
   const { data: themesData } = useQuery({
     queryKey: ['themes', false],
@@ -212,7 +241,97 @@ export const DashboardPage = () => {
         </div>
       </div>
 
-      {/* 3. Baris Pintasan Utilitas Ramping (Tampilan & Cadangan Materi) */}
+      {/* 3. Pemilih Tema Suasana Layar Anak (Sesuai Semester) */}
+      <div className="bg-white rounded-2xl border border-[#E7E5E4] p-5 mb-6 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div className="flex items-start gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0 border border-indigo-200/70">
+              <MaterialIcon name="palette" className="text-xl" />
+            </div>
+            <div className="min-w-0">
+              <h3 className="font-duo-display text-base font-bold text-[#1C1917]">
+                Tema Suasana Layar Anak
+              </h3>
+              <p className="text-xs text-[#78716C] mt-0.5 leading-relaxed">
+                Ganti hiasan latar belakang bergerak lembut di halaman depan anak sesuai tema semester atau momen sekolah.
+              </p>
+            </div>
+          </div>
+          <Link to="/" target="_blank" className="shrink-0">
+            <Button size="sm" variant="outline" icon={<MaterialIcon name="open_in_new" className="text-sm text-stone-600" />}>
+              Pratinjau Layar Anak
+            </Button>
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {VISUAL_THEMES.map((theme) => {
+            const isActive = activeVisualThemeId === theme.id;
+            const isBusy = savingThemeId === theme.id;
+            return (
+              <button
+                key={theme.id}
+                type="button"
+                disabled={Boolean(savingThemeId)}
+                onClick={() => handleSelectVisualTheme(theme)}
+                className={`text-left rounded-xl border p-3.5 transition-colors cursor-pointer flex flex-col justify-between gap-2.5 ${
+                  isActive
+                    ? 'border-emerald-500 bg-emerald-50/50 ring-2 ring-emerald-500/20'
+                    : 'border-stone-200 bg-white hover:border-stone-300 hover:bg-stone-50/60'
+                } ${savingThemeId && !isBusy ? 'opacity-65' : ''}`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div
+                      className="w-9 h-9 rounded-lg border border-black/10 flex items-center justify-center shrink-0"
+                      style={{ background: theme.previewGradient }}
+                    >
+                      <MaterialIcon name={theme.icon} className="text-lg text-slate-700" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-duo-display text-sm font-bold text-stone-900 truncate">
+                          {theme.label}
+                        </span>
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 border border-stone-200/80">
+                          {theme.badge}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  {isActive && (
+                    <span className="inline-flex items-center gap-0.5 text-[10px] font-extrabold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full shrink-0">
+                      <MaterialIcon name="check_circle" className="text-xs" />
+                      Aktif
+                    </span>
+                  )}
+                  {isBusy && !isActive && (
+                    <span className="text-[10px] font-bold text-amber-700 shrink-0">
+                      Menyimpan...
+                    </span>
+                  )}
+                </div>
+
+                <p className="text-[11px] text-stone-600 leading-snug">
+                  {theme.description}
+                </p>
+
+                <div className="flex items-center gap-1.5 pt-1">
+                  {theme.swatches.map((hex, i) => (
+                    <span
+                      key={i}
+                      className="w-4 h-4 rounded-full border border-black/10"
+                      style={{ backgroundColor: hex }}
+                    />
+                  ))}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 4. Baris Pintasan Utilitas Ramping (Tampilan & Cadangan Materi) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
         {/* Utilitas 1: Pengaturan Tampilan & Sambutan */}
         <div className="bg-white rounded-2xl border border-[#E7E5E4] p-5 flex flex-col justify-between gap-4 shadow-xs">

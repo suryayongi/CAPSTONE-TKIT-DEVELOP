@@ -7,8 +7,10 @@ import {
   HeroBanner,
   ThemeCard,
   Button,
-  EmptyState
+  EmptyState,
+  ThemedBackground
 } from '../components';
+import { getVisualThemeMeta } from '../utils/visualThemes';
 import { MaterialIcon } from '../utils/icons';
 import { Link } from 'react-router-dom';
 
@@ -25,10 +27,13 @@ export const HomePage = () => {
 
   const siteConfig = configRes?.data || {};
   const themes = themesRes?.data || [];
+  const activeVisualTheme = getVisualThemeMeta(siteConfig.visual_theme);
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-[#FBF9F5]">
-      <div>
+    <div className={`min-h-screen flex flex-col justify-between relative ${activeVisualTheme.bgClass} transition-colors duration-500`}>
+      <ThemedBackground themeId={activeVisualTheme.id} />
+
+      <div className="relative z-10">
         <PublicHeader siteConfig={siteConfig} />
 
         <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-6 sm:py-8">
@@ -87,7 +92,9 @@ export const HomePage = () => {
         </main>
       </div>
 
-      <PublicFooter siteConfig={siteConfig} />
+      <div className="relative z-10">
+        <PublicFooter siteConfig={siteConfig} />
+      </div>
     </div>
   );
 };

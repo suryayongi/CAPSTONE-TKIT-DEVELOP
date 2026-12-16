@@ -1022,3 +1022,68 @@ body.madani-modal-open .madani-yt-mount iframe,
     margin-top: 0.75rem !important;
   }
 }
+
+/* Ambient Decorative Theme Animations (Ringan, GPU transform-only, hormati prefers-reduced-motion) */
+@keyframes madaniBgDriftSlow {
+  0%, 100% { transform: translateX(0px) translateY(0px); }
+  50% { transform: translateX(18px) translateY(-4px); }
+}
+
+@keyframes madaniBgDriftReverse {
+  0%, 100% { transform: translateX(0px) translateY(0px); }
+  50% { transform: translateX(-18px) translateY(5px); }
+}
+
+@keyframes madaniBgFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-14px); }
+}
+
+@keyframes madaniBgSway {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+
+@keyframes madaniBgTwinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.92); }
+  50% { opacity: 0.85; transform: scale(1.08); }
+}
+
+@keyframes madaniBgBubble {
+  0% { transform: translateY(0px) scale(0.95); opacity: 0.3; }
+  50% { transform: translateY(-22px) scale(1.05); opacity: 0.7; }
+  100% { transform: translateY(0px) scale(0.95); opacity: 0.3; }
+}
+
+@keyframes madaniBgSpinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.madani-bg-drift-slow { animation: madaniBgDriftSlow 18s ease-in-out infinite; }
+.madani-bg-drift-reverse { animation: madaniBgDriftReverse 22s ease-in-out infinite; }
+.madani-bg-float { animation: madaniBgFloat 9s ease-in-out infinite; }
+.madani-bg-float-delay { animation: madaniBgFloat 11s ease-in-out 2.5s infinite; }
+.madani-bg-sway { animation: madaniBgSway 7s ease-in-out infinite; }
+.madani-bg-sway-delay { animation: madaniBgSway 8.5s ease-in-out 1.8s infinite; }
+.madani-bg-twinkle { animation: madaniBgTwinkle 4.5s ease-in-out infinite; }
+.madani-bg-twinkle-delay { animation: madaniBgTwinkle 5.5s ease-in-out 2s infinite; }
+.madani-bg-bubble { animation: madaniBgBubble 12s ease-in-out infinite; }
+.madani-bg-bubble-delay { animation: madaniBgBubble 15s ease-in-out 3s infinite; }
+.madani-bg-spin-slow { animation: madaniBgSpinSlow 42s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .madani-bg-drift-slow,
+  .madani-bg-drift-reverse,
+  .madani-bg-float,
+  .madani-bg-float-delay,
+  .madani-bg-sway,
+  .madani-bg-sway-delay,
+  .madani-bg-twinkle,
+  .madani-bg-twinkle-delay,
+  .madani-bg-bubble,
+  .madani-bg-bubble-delay,
+  .madani-bg-spin-slow {
+    animation: none !important;
+  }
+}
