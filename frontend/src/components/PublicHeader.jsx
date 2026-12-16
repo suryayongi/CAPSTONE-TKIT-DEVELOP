@@ -3,14 +3,16 @@ import { Link } from 'react-router-dom';
 import { Icon, MaterialIcon } from '../utils/icons';
 import { Button } from './Button';
 import { authService } from '../services/authService';
+import { getVisualThemeMeta } from '../utils/visualThemes';
 
-export const PublicHeader = () => {
+export const PublicHeader = ({ siteConfig }) => {
   const user = authService.getCurrentUser();
   const isAuth = Boolean(user);
   const adminTarget = isAuth ? authService.getHomeRouteForRole(user.role) : '/admin/login';
+  const activeTheme = getVisualThemeMeta(siteConfig?.visual_theme);
 
   return (
-    <header className="sticky top-0 z-40 bg-[#FBF9F5]/95 backdrop-blur-md border-b border-[#E7E5E4] px-3.5 sm:px-8 py-3 sm:py-3.5 transition-colors">
+    <header className={`sticky top-0 z-40 ${activeTheme.headerClass} backdrop-blur-md border-b px-3.5 sm:px-8 py-3 sm:py-3.5 transition-colors duration-300`}>
       <div className="max-w-6xl mx-auto flex items-center justify-between gap-2.5 sm:gap-4">
         {/* Brand Logo & Editorial Wordmark */}
         <Link to="/" className="flex items-center gap-2.5 sm:gap-3 group min-w-0">
@@ -22,7 +24,7 @@ export const PublicHeader = () => {
               <span className="text-[#B45309]">Dunia</span>{' '}
               <span className="text-[#2D6A4F]">Madani</span>
             </span>
-            <span className="text-[11px] font-semibold text-[#78716C] block mt-1 tracking-normal truncate">
+            <span className={`text-[11px] font-semibold ${activeTheme.headerSubtitleClass} block mt-1 tracking-normal truncate`}>
               Media Belajar Interaktif TKIT Al Madani
             </span>
           </div>

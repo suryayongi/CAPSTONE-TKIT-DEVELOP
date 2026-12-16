@@ -2,13 +2,15 @@ import React, { useState } from 'react';
 import { Icon, MaterialIcon } from '../utils/icons';
 import { Button } from './Button';
 import { Modal } from './Modal';
+import { getVisualThemeMeta } from '../utils/visualThemes';
 
-export const PublicFooter = () => {
+export const PublicFooter = ({ siteConfig }) => {
   const [isAttributionOpen, setIsAttributionOpen] = useState(false);
+  const activeTheme = getVisualThemeMeta(siteConfig?.visual_theme);
 
   return (
     <>
-      <footer className="mt-16 border-t-2 border-[#E5E5E5] bg-white py-8 px-4 sm:px-8 text-center">
+      <footer className={`mt-16 border-t-2 ${activeTheme.footerClass} py-8 px-4 sm:px-8 text-center transition-colors duration-300`}>
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Icon name="mascot" className="w-10 h-10" />

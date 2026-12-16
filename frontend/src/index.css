@@ -1023,36 +1023,84 @@ body.madani-modal-open .madani-yt-mount iframe,
   }
 }
 
-/* Ambient Decorative Theme Animations (Ringan, GPU transform-only, hormati prefers-reduced-motion) */
+/* Ambient Decorative Theme Animations (Hidup, ceria utk anak PAUD, GPU transform-only) */
 @keyframes madaniBgDriftSlow {
   0%, 100% { transform: translateX(0px) translateY(0px); }
-  50% { transform: translateX(18px) translateY(-4px); }
+  50% { transform: translateX(34px) translateY(-6px); }
 }
 
 @keyframes madaniBgDriftReverse {
   0%, 100% { transform: translateX(0px) translateY(0px); }
-  50% { transform: translateX(-18px) translateY(5px); }
+  50% { transform: translateX(-34px) translateY(7px); }
+}
+
+@keyframes madaniCruiseRight {
+  0% { transform: translateX(-18vw) translateY(0px); opacity: 0; }
+  8% { opacity: 0.9; }
+  50% { transform: translateX(52vw) translateY(-10px); opacity: 0.9; }
+  92% { opacity: 0.9; }
+  100% { transform: translateX(112vw) translateY(4px); opacity: 0; }
+}
+
+@keyframes madaniCruiseLeft {
+  0% { transform: translateX(112vw) translateY(0px); opacity: 0; }
+  8% { opacity: 0.9; }
+  50% { transform: translateX(48vw) translateY(10px); opacity: 0.9; }
+  92% { opacity: 0.9; }
+  100% { transform: translateX(-18vw) translateY(-4px); opacity: 0; }
 }
 
 @keyframes madaniBgFloat {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-14px); }
+  0%, 100% { transform: translateY(0px) rotate(-2deg); }
+  50% { transform: translateY(-22px) rotate(2deg); }
+}
+
+@keyframes madaniBeeBob {
+  0%, 100% { transform: translate(0px, 0px) rotate(-3deg); }
+  25% { transform: translate(16px, -14px) rotate(4deg); }
+  50% { transform: translate(28px, 2px) rotate(-2deg); }
+  75% { transform: translate(12px, 12px) rotate(3deg); }
+}
+
+@keyframes madaniWingFlap {
+  0%, 100% { transform: scaleY(1) scaleX(1); }
+  50% { transform: scaleY(0.62) scaleX(1.06); }
 }
 
 @keyframes madaniBgSway {
-  0%, 100% { transform: rotate(-4deg); }
-  50% { transform: rotate(4deg); }
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
 }
 
 @keyframes madaniBgTwinkle {
-  0%, 100% { opacity: 0.35; transform: scale(0.92); }
-  50% { opacity: 0.85; transform: scale(1.08); }
+  0%, 100% { opacity: 0.45; transform: scale(0.82) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.18) rotate(12deg); }
 }
 
-@keyframes madaniBgBubble {
-  0% { transform: translateY(0px) scale(0.95); opacity: 0.3; }
-  50% { transform: translateY(-22px) scale(1.05); opacity: 0.7; }
-  100% { transform: translateY(0px) scale(0.95); opacity: 0.3; }
+@keyframes madaniBubbleRise {
+  0% { transform: translateY(15vh) translateX(0px) scale(0.75); opacity: 0; }
+  15% { opacity: 0.85; }
+  50% { transform: translateY(-40vh) translateX(12px) scale(1.02); opacity: 0.85; }
+  85% { opacity: 0.75; }
+  100% { transform: translateY(-95vh) translateX(-10px) scale(1.15); opacity: 0; }
+}
+
+@keyframes madaniLeafFall {
+  0% { transform: translateY(-10vh) translateX(0px) rotate(0deg); opacity: 0; }
+  15% { opacity: 0.85; }
+  50% { transform: translateY(45vh) translateX(28px) rotate(140deg); opacity: 0.8; }
+  85% { opacity: 0.7; }
+  100% { transform: translateY(105vh) translateX(-18px) rotate(290deg); opacity: 0; }
+}
+
+@keyframes madaniWaveSlide {
+  0%, 100% { transform: translateX(0px); }
+  50% { transform: translateX(-32px); }
+}
+
+@keyframes madaniLanternGlow {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
 }
 
 @keyframes madaniBgSpinSlow {
@@ -1060,29 +1108,51 @@ body.madani-modal-open .madani-yt-mount iframe,
   to { transform: rotate(360deg); }
 }
 
-.madani-bg-drift-slow { animation: madaniBgDriftSlow 18s ease-in-out infinite; }
-.madani-bg-drift-reverse { animation: madaniBgDriftReverse 22s ease-in-out infinite; }
-.madani-bg-float { animation: madaniBgFloat 9s ease-in-out infinite; }
-.madani-bg-float-delay { animation: madaniBgFloat 11s ease-in-out 2.5s infinite; }
-.madani-bg-sway { animation: madaniBgSway 7s ease-in-out infinite; }
-.madani-bg-sway-delay { animation: madaniBgSway 8.5s ease-in-out 1.8s infinite; }
-.madani-bg-twinkle { animation: madaniBgTwinkle 4.5s ease-in-out infinite; }
-.madani-bg-twinkle-delay { animation: madaniBgTwinkle 5.5s ease-in-out 2s infinite; }
-.madani-bg-bubble { animation: madaniBgBubble 12s ease-in-out infinite; }
-.madani-bg-bubble-delay { animation: madaniBgBubble 15s ease-in-out 3s infinite; }
-.madani-bg-spin-slow { animation: madaniBgSpinSlow 42s linear infinite; }
+.madani-bg-drift-slow { animation: madaniBgDriftSlow 11s ease-in-out infinite; }
+.madani-bg-drift-reverse { animation: madaniBgDriftReverse 13s ease-in-out infinite; }
+.madani-cruise-right { animation: madaniCruiseRight 24s linear infinite; }
+.madani-cruise-right-slow { animation: madaniCruiseRight 34s linear -12s infinite; }
+.madani-cruise-left { animation: madaniCruiseLeft 26s linear -6s infinite; }
+.madani-cruise-left-fast { animation: madaniCruiseLeft 18s linear -4s infinite; }
+.madani-bg-float { animation: madaniBgFloat 6s ease-in-out infinite; }
+.madani-bg-float-delay { animation: madaniBgFloat 7.5s ease-in-out -2.2s infinite; }
+.madani-bee-bob { animation: madaniBeeBob 7s ease-in-out infinite; }
+.madani-wing-flap { animation: madaniWingFlap 0.45s ease-in-out infinite; transform-origin: center; }
+.madani-bg-sway { animation: madaniBgSway 4.8s ease-in-out infinite; }
+.madani-bg-sway-delay { animation: madaniBgSway 5.8s ease-in-out -1.6s infinite; }
+.madani-bg-twinkle { animation: madaniBgTwinkle 3.2s ease-in-out infinite; }
+.madani-bg-twinkle-delay { animation: madaniBgTwinkle 4s ease-in-out -1.5s infinite; }
+.madani-bubble-rise { animation: madaniBubbleRise 10s ease-in infinite; }
+.madani-bubble-rise-2 { animation: madaniBubbleRise 13s ease-in -4s infinite; }
+.madani-bubble-rise-3 { animation: madaniBubbleRise 15s ease-in -8s infinite; }
+.madani-leaf-fall { animation: madaniLeafFall 14s linear infinite; }
+.madani-leaf-fall-2 { animation: madaniLeafFall 17s linear -6s infinite; }
+.madani-wave-slide { animation: madaniWaveSlide 8s ease-in-out infinite; }
+.madani-lantern-glow { animation: madaniLanternGlow 3s ease-in-out infinite; }
+.madani-bg-spin-slow { animation: madaniBgSpinSlow 26s linear infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   .madani-bg-drift-slow,
   .madani-bg-drift-reverse,
+  .madani-cruise-right,
+  .madani-cruise-right-slow,
+  .madani-cruise-left,
+  .madani-cruise-left-fast,
   .madani-bg-float,
   .madani-bg-float-delay,
+  .madani-bee-bob,
+  .madani-wing-flap,
   .madani-bg-sway,
   .madani-bg-sway-delay,
   .madani-bg-twinkle,
   .madani-bg-twinkle-delay,
-  .madani-bg-bubble,
-  .madani-bg-bubble-delay,
+  .madani-bubble-rise,
+  .madani-bubble-rise-2,
+  .madani-bubble-rise-3,
+  .madani-leaf-fall,
+  .madani-leaf-fall-2,
+  .madani-wave-slide,
+  .madani-lantern-glow,
   .madani-bg-spin-slow {
     animation: none !important;
   }
