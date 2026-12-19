@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { PublicHeader, PublicFooter, Card, Input, Button } from '../../components';
+import { useQuery } from '@tanstack/react-query';
+import { PublicHeader, PublicFooter, Card, Input, Button, ThemedBackground } from '../../components';
+import { getVisualThemeMeta } from '../../utils/visualThemes';
 import { Icon, MaterialIcon } from '../../utils/icons';
 import { authService } from '../../services/authService';
+import { curriculumService } from '../../services/curriculumService';
 
 const resolvePostLoginRoute = (user, restrictedFrom) => {
   const defaultRoute = authService.getHomeRouteForRole(user?.role);
@@ -24,6 +27,14 @@ export const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+
+  const { data: configRes } = useQuery({
+    queryKey: ['siteConfig'],
+    queryFn: () => curriculumService.getSiteConfig()
+  });
+
+  const siteConfig = configRes?.data || {};
+  const activeVisualTheme = getVisualThemeMeta(siteConfig.visual_theme);
 
   useEffect(() => {
     const existingUser = authService.getCurrentUser();
@@ -53,10 +64,13 @@ export const LoginPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FBF9F5]">
-      <PublicHeader />
+    <div className={`min-h-screen flex flex-col relative ${activeVisualTheme.bgClass} transition-colors duration-500`}>
+      <ThemedBackground themeId={activeVisualTheme.id} />
 
-      <main className="flex-1 flex items-center justify-center p-4 sm:p-8">
+      <div className="relative z-10 flex-1 flex flex-col">
+        <PublicHeader siteConfig={siteConfig} />
+
+        <main className="flex-1 flex items-center justify-center p-4 sm:p-8">
         <Card className="max-w-md w-full p-6 sm:p-8">
           {/* Header Card */}
           <div className="text-center mb-6">
@@ -162,9 +176,12 @@ export const LoginPage = () => {
             </Button>
           </form>
         </Card>
-      </main>
+        </main>
+      </div>
 
-      <PublicFooter />
+      <div className="relative z-10">
+        <PublicFooter siteConfig={siteConfig} />
+      </div>
     </div>
   );
 };

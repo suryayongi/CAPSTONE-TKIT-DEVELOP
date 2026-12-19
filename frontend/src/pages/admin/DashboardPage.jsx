@@ -250,10 +250,10 @@ export const DashboardPage = () => {
             </div>
             <div className="min-w-0">
               <h3 className="font-duo-display text-base font-bold text-[#1C1917]">
-                Tema Suasana Layar Anak
+                Tema Suasana Dunia Madani
               </h3>
               <p className="text-xs text-[#78716C] mt-0.5 leading-relaxed">
-                Ganti hiasan latar belakang bergerak lembut di halaman depan anak sesuai tema semester atau momen sekolah.
+                Ganti suasana & hiasan latar belakang bergerak lembut secara selaras di halaman anak, ruang tonton video, login, hingga Ruang Studio Guru.
               </p>
             </div>
           </div>

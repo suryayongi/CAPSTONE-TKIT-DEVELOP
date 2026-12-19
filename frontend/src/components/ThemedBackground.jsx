@@ -200,12 +200,12 @@ const JellyfishSvg = ({ className = '', color = '#F472B6' }) => (
   </svg>
 );
 
-export const ThemedBackground = ({ themeId = 'default' }) => {
+export const ThemedBackground = ({ themeId = 'default', opacityClass = '' }) => {
   if (!themeId || themeId === 'default') return null;
 
   return (
     <div
-      className="fixed inset-0 pointer-events-none overflow-hidden select-none z-0"
+      className={`fixed inset-0 pointer-events-none overflow-hidden select-none z-0 ${opacityClass}`}
       aria-hidden="true"
     >
       {/* 1. LANGIT CERIA — Pelangi, matahari tersenyum, awan jalan, burung mengepak & balon */}

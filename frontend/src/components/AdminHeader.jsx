@@ -3,12 +3,15 @@ import { useNavigate } from 'react-router-dom';
 import { Icon, MaterialIcon } from '../utils/icons';
 import { Button } from './Button';
 import { authService } from '../services/authService';
+import { getVisualThemeMeta } from '../utils/visualThemes';
 
 export const AdminHeader = ({
   onToggleMobileSidebar,
   isSidebarCollapsed = false,
-  onToggleDesktopSidebar
+  onToggleDesktopSidebar,
+  activeTheme
 }) => {
+  const theme = activeTheme || getVisualThemeMeta('default');
   const navigate = useNavigate();
   const user = authService.getCurrentUser() || {
     nama_lengkap: 'Guru TKIT Al Madani',
@@ -30,7 +33,7 @@ export const AdminHeader = ({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#FBF9F5]/95 backdrop-blur-md border-b border-[#E7E5E4] min-h-16 py-2 flex items-center justify-between gap-2 px-3 sm:px-6 lg:px-8 shadow-xs">
+    <header className={`sticky top-0 z-40 ${theme.headerClass} backdrop-blur-md border-b min-h-16 py-2 flex items-center justify-between gap-2 px-3 sm:px-6 lg:px-8 shadow-xs transition-colors duration-300`}>
       {/* Kiri: Tombol Buka/Minimalkan Taskbar & Identitas */}
       <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         {/* Tombol Hamburger Mobile */}
@@ -60,7 +63,7 @@ export const AdminHeader = ({
           </button>
         )}
 
-        <span className="hidden md:inline-block font-duo-display text-sm font-bold text-[#777777] truncate">
+        <span className={`hidden md:inline-block font-duo-display text-sm font-bold ${theme.headerSubtitleClass} truncate`}>
           TKIT Al Madani • Media Pembelajaran Video Interaktif
         </span>
       </div>

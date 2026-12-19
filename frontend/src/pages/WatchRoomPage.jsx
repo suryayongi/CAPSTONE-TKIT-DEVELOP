@@ -17,8 +17,10 @@ import {
   Breadcrumb,
   EmptyState,
   LicenseModal,
+  ThemedBackground,
   useToast
 } from '../components';
+import { getVisualThemeMeta } from '../utils/visualThemes';
 import { MaterialIcon } from '../utils/icons';
 
 export const WatchRoomPage = () => {
@@ -54,6 +56,7 @@ export const WatchRoomPage = () => {
   });
 
   const siteConfig = configRes?.data || {};
+  const activeVisualTheme = getVisualThemeMeta(siteConfig.visual_theme);
   const found = subRes?.data;
   const theme = found?.theme;
   const subthemeGroup = found?.subthemeGroup;
@@ -213,8 +216,10 @@ export const WatchRoomPage = () => {
       : 'Siap Belajar';
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-[#FBF9F5]">
-      <div>
+    <div className={`min-h-screen flex flex-col justify-between relative ${activeVisualTheme.bgClass} transition-colors duration-500`}>
+      <ThemedBackground themeId={activeVisualTheme.id} opacityClass="opacity-70" />
+
+      <div className="relative">
         <PublicHeader siteConfig={siteConfig} />
 
         <main className="max-w-6xl w-full mx-auto px-4 sm:px-8 py-6 sm:py-8">
@@ -382,7 +387,7 @@ export const WatchRoomPage = () => {
               {/* Deskripsi Singkat & Notes PJJ (jika aktif) */}
               <div className="space-y-3">
                 {subtheme.is_pjj_enabled && (
-                  <div className="p-4 rounded-2xl bg-sky-50/70 border border-sky-200 flex items-start gap-3">
+                  <div className="p-4 rounded-2xl bg-sky-50/90 backdrop-blur-xs border border-sky-200 flex items-start gap-3">
                     <MaterialIcon name="assignment_ind" className="text-xl text-sky-600 shrink-0 mt-0.5" />
                     <div>
                       <span className="text-xs font-bold text-sky-800 block">
@@ -418,7 +423,9 @@ export const WatchRoomPage = () => {
         subtheme={subtheme}
       />
 
-      <PublicFooter siteConfig={siteConfig} />
+      <div className="relative">
+        <PublicFooter siteConfig={siteConfig} />
+      </div>
     </div>
   );
 };

@@ -2,13 +2,16 @@ import React from 'react';
 import { NavLink, Link } from 'react-router-dom';
 import { Icon, MaterialIcon } from '../utils/icons';
 import { authService } from '../services/authService';
+import { getVisualThemeMeta } from '../utils/visualThemes';
 
 export const AdminSidebar = ({
   isMobileOpen,
   onCloseMobile,
   isCollapsed = false,
-  onToggleCollapse
+  onToggleCollapse,
+  activeTheme
 }) => {
+  const theme = activeTheme || getVisualThemeMeta('default');
   const currentUser = authService.getCurrentUser();
   const isSuperAdmin = currentUser?.role === 'SUPER_ADMIN';
 
@@ -82,7 +85,7 @@ export const AdminSidebar = ({
 
       {/* Tombol Minimalkan / Munculkan Taskbar Kiri (Khusus Desktop) */}
       {onToggleCollapse && (
-        <div className="hidden lg:block w-full pt-4 border-t-2 border-[#E5E5E5]">
+        <div className={`hidden lg:block w-full pt-4 border-t-2 ${theme.id === 'default' ? 'border-[#E5E5E5]' : 'border-black/10'}`}>
           <button
             type="button"
             onClick={onToggleCollapse}
@@ -112,7 +115,7 @@ export const AdminSidebar = ({
       <aside
         className={`hidden lg:block ${
           isCollapsed ? 'w-20' : 'w-72'
-        } bg-[#F6F4EF] border-r border-[#E7E5E4] fixed inset-y-0 left-0 z-30 overflow-y-auto overflow-x-hidden transition-[width] duration-200`}
+        } ${theme.sidebarClass} border-r fixed inset-y-0 left-0 z-30 overflow-y-auto overflow-x-hidden transition-[width,background-color,border-color] duration-300`}
       >
         {renderSidebarBody(isCollapsed)}
       </aside>
@@ -124,7 +127,7 @@ export const AdminSidebar = ({
             onClick={onCloseMobile}
             className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
           />
-          <aside className="relative w-72 max-w-[85vw] bg-white h-full shadow-2xl z-10 overflow-y-auto overflow-x-hidden">
+          <aside className={`relative w-72 max-w-[85vw] ${theme.mobileSidebarClass} h-full shadow-2xl z-10 overflow-y-auto overflow-x-hidden transition-colors duration-300`}>
             {renderSidebarBody(false)}
           </aside>
         </div>
