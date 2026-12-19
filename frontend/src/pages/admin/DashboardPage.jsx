@@ -4,7 +4,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AdminLayout,
   Button,
-  ConfirmModal,
+  ResetRequestModal,
+  ResetApprovalPanel,
   BackupHelpModal,
   useToast
 } from '../../components';
@@ -86,18 +87,11 @@ export const DashboardPage = () => {
     e.target.value = '';
   };
 
-  const handleConfirmReset = async () => {
-    const res = await curriculumService.resetSeedData();
-    if (res.success) {
-      showToast('Seluruh materi dan tampilan berhasil dikembalikan ke pengaturan awal!', 'success');
-      queryClient.invalidateQueries();
-    } else {
-      showToast(res.message, 'error');
-    }
-  };
-
   return (
     <AdminLayout>
+      {/* Panel Persetujuan / Status Permintaan Reset Materi (Super Admin & Guru) */}
+      <ResetApprovalPanel />
+
       {/* 1. Studio Header Banner - Simetris & Adaptif di HP, Tablet, dan Laptop */}
       <div className="bg-[#214337] text-white rounded-2xl p-5 sm:p-7 mb-6 shadow-xs border border-[#18342B] flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div className="flex items-center gap-4 min-w-0">
@@ -487,16 +481,14 @@ export const DashboardPage = () => {
         onClose={() => setIsBackupHelpOpen(false)}
       />
 
-      {/* Modal Konfirmasi Reset Data */}
-      <ConfirmModal
+      {/* Modal Konfirmasi / Pengajuan Reset Data (Wajib Approval Super Admin untuk Guru) */}
+      <ResetRequestModal
         isOpen={isResetConfirmOpen}
         onClose={() => setIsResetConfirmOpen(false)}
-        onConfirm={handleConfirmReset}
+        actionType="RESET_SEED"
         title="Kosongkan Materi & Reset Tampilan?"
         message="Seluruh tema, subtema, video, dan kuis saat ini akan dikosongkan dan teks sambutan dikembalikan ke pengaturan awal. Lanjutkan?"
         confirmText="Ya, Kosongkan & Reset"
-        cancelText="Batal"
-        variant="danger"
         icon="restart_alt"
       />
     </AdminLayout>

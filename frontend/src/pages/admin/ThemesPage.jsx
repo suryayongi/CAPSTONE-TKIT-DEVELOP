@@ -11,6 +11,8 @@ import {
   Select,
   IconPicker,
   ConfirmModal,
+  ResetRequestModal,
+  ResetApprovalPanel,
   EmptyState,
   useToast
 } from '../../components';
@@ -136,19 +138,11 @@ export const ThemesPage = () => {
     setDeleteTargetThemeId(null);
   };
 
-  const handleClearAllThemes = async () => {
-    const res = await curriculumService.clearAllThemes();
-    if (res.success) {
-      queryClient.invalidateQueries();
-      showToast(res.message || 'Seluruh tema berhasil dikosongkan.', 'success');
-    } else {
-      showToast(res.message || 'Gagal mengosongkan materi.', 'error');
-    }
-    setIsClearAllOpen(false);
-  };
-
   return (
     <AdminLayout>
+      {/* Panel Persetujuan / Status Permintaan Reset Materi */}
+      <ResetApprovalPanel />
+
       {/* Header Halaman */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div className="min-w-0">
@@ -474,16 +468,14 @@ export const ThemesPage = () => {
         icon="delete"
       />
 
-      {/* Confirm Clear All Themes Modal */}
-      <ConfirmModal
+      {/* Modal Pengajuan / Konfirmasi Clear All Themes (Wajib Approval Super Admin untuk Guru) */}
+      <ResetRequestModal
         isOpen={isClearAllOpen}
         onClose={() => setIsClearAllOpen(false)}
-        onConfirm={handleClearAllThemes}
+        actionType="CLEAR_ALL"
         title="Kosongkan Seluruh Materi?"
         message="Semua tema, subtema, video, dan kuis saat ini akan dihapus agar Anda bisa mengisi materi baru dari awal. Lanjutkan?"
         confirmText="Ya, Kosongkan Semua"
-        cancelText="Batal"
-        variant="danger"
         icon="delete_sweep"
       />
     </AdminLayout>

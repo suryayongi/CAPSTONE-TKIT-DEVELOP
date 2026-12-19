@@ -4,12 +4,13 @@ import { Icon } from '../utils/icons';
 export const HeroBanner = ({
   headline = 'Ayo Mulai Petualangan Belajar Hari Ini!',
   subheadline = 'Pilih tema dan subtema belajar, tonton video seru bersama Ibu Guru, dan jawab pertanyaan kuisnya!',
-  mascotGreeting = 'Halo Sahabat Madani! Siap bermain?'
+  mascotGreeting = 'Halo Sahabat Madani! Siap bermain?',
+  className = 'mb-8'
 }) => {
   const activeGreeting = mascotGreeting || 'Halo Sahabat Madani! Siap bermain?';
 
   return (
-    <section className="duo-unit-banner bg-gradient-to-br from-[#FFD324] via-[#FFC800] to-[#F59E0B] rounded-3xl mb-8 p-5 sm:p-8 lg:p-10 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6 md:gap-8 shadow-sm">
+    <section className={`duo-unit-banner bg-gradient-to-br from-[#FFD324] via-[#FFC800] to-[#F59E0B] rounded-3xl ${className} p-5 sm:p-8 lg:p-10 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6 md:gap-8 shadow-sm`}>
       {/* 1. Halo Putih Utama (Spotlight Backdrop) Melingkar Presisi di Belakang Maskot */}
       <div className="hidden sm:block absolute -right-16 -bottom-20 lg:-right-24 lg:-bottom-28 w-[340px] h-[340px] lg:w-[480px] lg:h-[480px] rounded-full bg-white/20 pointer-events-none" />
       {/* 2. Piringan Lembut Konsentris (Warm Cream Disc) */}

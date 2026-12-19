@@ -305,38 +305,38 @@
 .duo-btn-outline {
   background-color: #FFFFFF;
   color: #334155;
-  border: 1.5px solid #CBD5E1;
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  border: 2px solid #CBD5E1;
+  box-shadow: 0 4px 0 0 #CBD5E1;
 }
 .duo-btn-outline:hover {
   background-color: #F8FAFC;
   border-color: #94A3B8;
   color: #0F172A;
-  box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.06);
+  box-shadow: 0 4px 0 0 #94A3B8;
 }
 
 .duo-btn-outline-emerald {
   background-color: #FFFFFF;
   color: var(--madani-emerald);
-  border: 1.5px solid #A7F3D0;
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  border: 2px solid #6EE7B7;
+  box-shadow: 0 4px 0 0 #6EE7B7;
 }
 .duo-btn-outline-emerald:hover {
   background-color: #ECFDF5;
   border-color: var(--madani-emerald);
-  box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.06);
+  box-shadow: 0 4px 0 0 var(--madani-emerald-lip);
 }
 
 .duo-btn-outline-blue {
   background-color: #FFFFFF;
   color: var(--madani-sky);
-  border: 1.5px solid #BAE6FD;
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  border: 2px solid #7DD3FC;
+  box-shadow: 0 4px 0 0 #7DD3FC;
 }
 .duo-btn-outline-blue:hover {
   background-color: #F0F9FF;
   border-color: var(--madani-sky);
-  box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.06);
+  box-shadow: 0 4px 0 0 var(--madani-sky-lip);
 }
 
 .duo-btn-white {

@@ -36,3 +36,4 @@ export * from './PjjCheckinOverlay';
 export * from './ClosingGameForm';
 export * from './PlottingCombobox';
 export * from './ThemedBackground';
+export * from './ResetApprovalPanel';

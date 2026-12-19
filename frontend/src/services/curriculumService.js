@@ -232,9 +232,15 @@ const postCurriculumMutation = async (action, payload) => {
       };
     }
 
+    if (res.status === 403 || res.status === 409 || res.status === 400 || res.status === 404) {
+      return { handled: true, result: json };
+    }
+
     remoteMode = 'postgres';
     // Segarkan cache lokal setelah mutasi Postgres sukses
-    await fetchRemoteCurriculum(true);
+    if (action !== 'listResetRequests' && action !== 'requestReset' && action !== 'cancelResetRequest') {
+      await fetchRemoteCurriculum(true);
+    }
     return { handled: true, result: json };
   } catch {
     return { handled: false };
@@ -289,9 +295,35 @@ export const curriculumService = {
     };
   },
 
+  async resetSiteConfig() {
+    const mutated = await postCurriculumMutation('resetSiteConfig', {});
+    if (mutated.handled) return mutated.result;
+
+    const current = getLocalConfig();
+    const seedConfig = {
+      ...JSON.parse(JSON.stringify(defaultSiteConfig)),
+      visual_theme: current.visual_theme || 'default'
+    };
+    storage.set(storage.CONFIG_KEY, seedConfig);
+    return {
+      success: true,
+      message: 'Teks sambutan dan pengaturan awal berhasil dikembalikan tanpa menghapus materi.',
+      data: seedConfig
+    };
+  },
+
   async resetSeedData() {
     const mutated = await postCurriculumMutation('resetSeedData', {});
     if (mutated.handled) return mutated.result;
+
+    const actor = authService.getCurrentUser();
+    if (actor?.role !== 'SUPER_ADMIN') {
+      return {
+        success: false,
+        requiresApproval: true,
+        message: 'Reset seluruh materi memerlukan persetujuan Super Admin.'
+      };
+    }
 
     const seedCurriculum = normalizeCurriculum(JSON.parse(JSON.stringify(defaultCurriculum)));
     const seedConfig = JSON.parse(JSON.stringify(defaultSiteConfig));
@@ -301,6 +333,124 @@ export const curriculumService = {
       success: true,
       message: 'Data materi berhasil dikembalikan ke pengaturan awal!',
       data: { curriculum: seedCurriculum, config: seedConfig }
+    };
+  },
+
+  // ==========================================
+  // PERSETUJUAN RESET / HAPUS SEMUA MATERI (SUPER ADMIN)
+  // ==========================================
+  async listResetRequests() {
+    const mutated = await postCurriculumMutation('listResetRequests', {});
+    if (mutated.handled) return mutated.result;
+
+    const key = 'madani_reset_requests_local';
+    const all = storage.get(key) || [];
+    const actor = authService.getCurrentUser();
+    const isSuper = actor?.role === 'SUPER_ADMIN';
+    const filtered = isSuper
+      ? all
+      : all.filter((r) => r.requested_by_username === actor?.username);
+    return {
+      success: true,
+      data: filtered,
+      pendingCount: all.filter((r) => r.status === 'PENDING').length
+    };
+  },
+
+  async requestReset(actionType, reason = '') {
+    const mutated = await postCurriculumMutation('requestReset', { actionType, reason });
+    if (mutated.handled) return mutated.result;
+
+    const key = 'madani_reset_requests_local';
+    const all = storage.get(key) || [];
+    const actor = authService.getCurrentUser();
+    const cleanType = actionType === 'RESET_SEED' ? 'RESET_SEED' : 'CLEAR_ALL';
+    if (all.some((r) => r.status === 'PENDING' && r.action_type === cleanType && r.requested_by_username === actor?.username)) {
+      return {
+        success: false,
+        message: 'Anda sudah memiliki permintaan serupa yang sedang menunggu persetujuan Super Admin.'
+      };
+    }
+    const newReq = {
+      id: 'rst-' + Date.now().toString(36),
+      action_type: cleanType,
+      requested_by_id: actor?.id || null,
+      requested_by_name: actor?.nama_lengkap || actor?.username || 'Guru',
+      requested_by_username: actor?.username || '',
+      requested_by_class: actor?.jabatan_kelas || 'Guru',
+      reason: String(reason || '').trim(),
+      status: 'PENDING',
+      decision_note: '',
+      decided_by_name: '',
+      created_at: new Date().toISOString(),
+      decided_at: null
+    };
+    storage.set(key, [newReq, ...all]);
+    return {
+      success: true,
+      message: 'Permintaan berhasil dikirim dan menunggu persetujuan Super Admin.',
+      data: newReq
+    };
+  },
+
+  async cancelResetRequest(requestId) {
+    const mutated = await postCurriculumMutation('cancelResetRequest', { requestId });
+    if (mutated.handled) return mutated.result;
+
+    const key = 'madani_reset_requests_local';
+    const all = storage.get(key) || [];
+    const updated = all.map((r) =>
+      r.id === requestId && r.status === 'PENDING' ? { ...r, status: 'CANCELLED', decided_at: new Date().toISOString() } : r
+    );
+    storage.set(key, updated);
+    return { success: true, message: 'Permintaan reset materi berhasil dibatalkan.' };
+  },
+
+  async decideResetRequest(requestId, decision, decisionNote = '') {
+    const mutated = await postCurriculumMutation('decideResetRequest', { requestId, decision, decisionNote });
+    if (mutated.handled) return mutated.result;
+
+    const actor = authService.getCurrentUser();
+    if (actor?.role !== 'SUPER_ADMIN') {
+      return { success: false, message: 'Hanya Super Admin yang dapat memproses permintaan ini.' };
+    }
+    const key = 'madani_reset_requests_local';
+    const all = storage.get(key) || [];
+    const target = all.find((r) => r.id === requestId);
+    if (!target || target.status !== 'PENDING') {
+      return { success: false, message: 'Permintaan tidak ditemukan atau sudah diproses.' };
+    }
+    if (decision === 'APPROVE') {
+      if (target.action_type === 'RESET_SEED') {
+        const seedCurriculum = normalizeCurriculum(JSON.parse(JSON.stringify(defaultCurriculum)));
+        const seedConfig = JSON.parse(JSON.stringify(defaultSiteConfig));
+        storage.set(storage.CURRICULUM_KEY, seedCurriculum);
+        storage.set(storage.CONFIG_KEY, seedConfig);
+      } else {
+        const cur = getLocalData();
+        cur.themes = [];
+        cur.updated_at = new Date().toISOString();
+        storage.set(storage.CURRICULUM_KEY, cur);
+      }
+    }
+    const next = all.map((r) =>
+      r.id === requestId
+        ? {
+            ...r,
+            status: decision === 'APPROVE' ? 'APPROVED' : 'REJECTED',
+            decision_note: String(decisionNote || '').trim(),
+            decided_by_name: actor?.nama_lengkap || 'Super Admin',
+            decided_at: new Date().toISOString()
+          }
+        : r
+    );
+    storage.set(key, next);
+    return {
+      success: true,
+      message:
+        decision === 'APPROVE'
+          ? 'Permintaan disetujui dan materi telah diperbarui.'
+          : 'Permintaan reset materi berhasil ditolak.'
     };
   },
 
@@ -412,6 +562,15 @@ export const curriculumService = {
   async clearAllThemes() {
     const mutated = await postCurriculumMutation('clearAllThemes', {});
     if (mutated.handled) return mutated.result;
+
+    const actor = authService.getCurrentUser();
+    if (actor?.role !== 'SUPER_ADMIN') {
+      return {
+        success: false,
+        requiresApproval: true,
+        message: 'Mengosongkan seluruh materi memerlukan persetujuan Super Admin.'
+      };
+    }
 
     const cur = getLocalData();
     cur.themes = [];

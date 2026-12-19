@@ -3,10 +3,11 @@ import {
   getSql,
   ensureSchemaAndSeed,
   loadFullData,
-  seedCurriculumIntoDb
+  seedCurriculumIntoDb,
+  getDefaultSiteConfigSeed
 } from './_db.js';
 import { readJsonBody, sendJson } from './_http.js';
-import { verifyTeacherRequest } from './_auth.js';
+import { verifyTeacherRequest, isSuperAdminRole } from './_auth.js';
 
 const extractYouTubeId = (url) => {
   if (!url) return '';
@@ -86,7 +87,34 @@ export default async function handler(req, res) {
         });
       }
 
+      if (action === 'resetSiteConfig') {
+        const currentRows = await sql`SELECT config_json FROM site_config WHERE id = 'default' LIMIT 1`;
+        const currentCfg = currentRows[0]?.config_json || {};
+        const seedCfg = getDefaultSiteConfigSeed();
+        const nextConfig = {
+          ...seedCfg,
+          visual_theme: currentCfg.visual_theme || 'default'
+        };
+        await sql`
+          INSERT INTO site_config (id, config_json, updated_at)
+          VALUES ('default', ${JSON.stringify(nextConfig)}::jsonb, NOW())
+          ON CONFLICT (id) DO UPDATE SET config_json = EXCLUDED.config_json, updated_at = NOW()
+        `;
+        return sendJson(res, 200, {
+          success: true,
+          message: 'Teks sambutan dan pengaturan awal berhasil dikembalikan tanpa menghapus materi.',
+          data: nextConfig
+        });
+      }
+
       if (action === 'resetSeedData') {
+        if (!isSuperAdminRole(teacher.role)) {
+          return sendJson(res, 403, {
+            success: false,
+            requiresApproval: true,
+            message: 'Reset seluruh materi dan tampilan memerlukan persetujuan Super Admin. Silakan ajukan permintaan persetujuan terlebih dahulu.'
+          });
+        }
         await ensureSchemaAndSeed(true);
         const data = await loadFullData();
         return sendJson(res, 200, {
@@ -97,6 +125,13 @@ export default async function handler(req, res) {
       }
 
       if (action === 'clearAllThemes') {
+        if (!isSuperAdminRole(teacher.role)) {
+          return sendJson(res, 403, {
+            success: false,
+            requiresApproval: true,
+            message: 'Mengosongkan seluruh materi memerlukan persetujuan Super Admin. Silakan ajukan permintaan persetujuan terlebih dahulu.'
+          });
+        }
         await sql`DELETE FROM cue_points`;
         await sql`DELETE FROM videos`;
         await sql`DELETE FROM subthemes`;
@@ -106,6 +141,156 @@ export default async function handler(req, res) {
           success: true,
           message: 'Seluruh tema, subtema, dan video berhasil dikosongkan.',
           data
+        });
+      }
+
+      if (action === 'listResetRequests') {
+        const isSuper = isSuperAdminRole(teacher.role);
+        const rows = isSuper
+          ? await sql`
+              SELECT * FROM reset_requests
+              ORDER BY CASE WHEN status = 'PENDING' THEN 0 ELSE 1 END, created_at DESC
+              LIMIT 20
+            `
+          : await sql`
+              SELECT * FROM reset_requests
+              WHERE requested_by_id = ${teacher.id || ''} OR requested_by_username = ${teacher.username || ''}
+              ORDER BY CASE WHEN status = 'PENDING' THEN 0 ELSE 1 END, created_at DESC
+              LIMIT 10
+            `;
+        const pendingCountRows = await sql`SELECT COUNT(*)::int AS cnt FROM reset_requests WHERE status = 'PENDING'`;
+        return sendJson(res, 200, {
+          success: true,
+          data: rows,
+          pendingCount: pendingCountRows[0]?.cnt || 0
+        });
+      }
+
+      if (action === 'requestReset') {
+        const actionType = payload.actionType === 'RESET_SEED' ? 'RESET_SEED' : 'CLEAR_ALL';
+        const reason = String(payload.reason || '').trim().slice(0, 500);
+
+        const existingPending = await sql`
+          SELECT id FROM reset_requests
+          WHERE status = 'PENDING'
+            AND action_type = ${actionType}
+            AND (requested_by_id = ${teacher.id || ''} OR requested_by_username = ${teacher.username || ''})
+          LIMIT 1
+        `;
+        if (existingPending.length > 0) {
+          return sendJson(res, 409, {
+            success: false,
+            message: 'Anda sudah memiliki permintaan serupa yang sedang menunggu persetujuan Super Admin.'
+          });
+        }
+
+        const reqId = 'rst-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+        const rows = await sql`
+          INSERT INTO reset_requests (
+            id, action_type, requested_by_id, requested_by_name,
+            requested_by_username, requested_by_class, reason, status
+          )
+          VALUES (
+            ${reqId},
+            ${actionType},
+            ${teacher.id || null},
+            ${teacher.nama_lengkap || teacher.username || 'Guru'},
+            ${teacher.username || ''},
+            ${teacher.jabatan_kelas || 'Guru'},
+            ${reason},
+            'PENDING'
+          )
+          RETURNING *
+        `;
+        return sendJson(res, 200, {
+          success: true,
+          message: 'Permintaan berhasil dikirim dan menunggu persetujuan Super Admin.',
+          data: rows[0]
+        });
+      }
+
+      if (action === 'cancelResetRequest') {
+        const requestId = String(payload.requestId || '').trim();
+        const isSuper = isSuperAdminRole(teacher.role);
+        const rows = await sql`SELECT * FROM reset_requests WHERE id = ${requestId} LIMIT 1`;
+        if (rows.length === 0) {
+          return sendJson(res, 404, { success: false, message: 'Permintaan tidak ditemukan.' });
+        }
+        const target = rows[0];
+        if (target.status !== 'PENDING') {
+          return sendJson(res, 400, { success: false, message: 'Permintaan ini sudah diproses sebelumnya.' });
+        }
+        if (
+          !isSuper &&
+          target.requested_by_id !== teacher.id &&
+          target.requested_by_username !== teacher.username
+        ) {
+          return sendJson(res, 403, { success: false, message: 'Anda tidak berhak membatalkan permintaan ini.' });
+        }
+        await sql`
+          UPDATE reset_requests
+          SET status = 'CANCELLED', decided_at = NOW(), decided_by_id = ${teacher.id || null}, decided_by_name = ${teacher.nama_lengkap || ''}
+          WHERE id = ${requestId}
+        `;
+        return sendJson(res, 200, {
+          success: true,
+          message: 'Permintaan reset materi berhasil dibatalkan.'
+        });
+      }
+
+      if (action === 'decideResetRequest') {
+        if (!isSuperAdminRole(teacher.role)) {
+          return sendJson(res, 403, {
+            success: false,
+            message: 'Hanya Super Admin yang dapat menyetujui atau menolak permintaan reset materi.'
+          });
+        }
+        const requestId = String(payload.requestId || '').trim();
+        const decision = payload.decision === 'APPROVE' ? 'APPROVE' : 'REJECT';
+        const decisionNote = String(payload.decisionNote || '').trim().slice(0, 500);
+
+        const rows = await sql`SELECT * FROM reset_requests WHERE id = ${requestId} LIMIT 1`;
+        if (rows.length === 0) {
+          return sendJson(res, 404, { success: false, message: 'Permintaan tidak ditemukan.' });
+        }
+        const target = rows[0];
+        if (target.status !== 'PENDING') {
+          return sendJson(res, 400, { success: false, message: 'Permintaan ini sudah diproses sebelumnya.' });
+        }
+
+        if (decision === 'APPROVE') {
+          if (target.action_type === 'RESET_SEED') {
+            await ensureSchemaAndSeed(true);
+          } else {
+            await sql`DELETE FROM cue_points`;
+            await sql`DELETE FROM videos`;
+            await sql`DELETE FROM subthemes`;
+            await sql`DELETE FROM themes`;
+          }
+          await sql`
+            UPDATE reset_requests
+            SET status = 'APPROVED', decision_note = ${decisionNote}, decided_by_id = ${teacher.id || null}, decided_by_name = ${teacher.nama_lengkap || 'Super Admin'}, decided_at = NOW()
+            WHERE id = ${requestId}
+          `;
+          const data = await loadFullData();
+          return sendJson(res, 200, {
+            success: true,
+            message:
+              target.action_type === 'RESET_SEED'
+                ? `Permintaan disetujui: seluruh materi & tampilan telah direset ke pengaturan awal.`
+                : `Permintaan disetujui: seluruh tema, subtema, video, dan kuis telah dikosongkan.`,
+            data
+          });
+        }
+
+        await sql`
+          UPDATE reset_requests
+          SET status = 'REJECTED', decision_note = ${decisionNote}, decided_by_id = ${teacher.id || null}, decided_by_name = ${teacher.nama_lengkap || 'Super Admin'}, decided_at = NOW()
+          WHERE id = ${requestId}
+        `;
+        return sendJson(res, 200, {
+          success: true,
+          message: 'Permintaan reset materi berhasil ditolak. Tidak ada materi yang dihapus.'
         });
       }
 

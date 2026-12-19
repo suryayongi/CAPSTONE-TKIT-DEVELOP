@@ -205,6 +205,24 @@ export const ensureSchemaAndSeed = async (forceReset = false) => {
       )
     `;
 
+    await sql`
+      CREATE TABLE IF NOT EXISTS reset_requests (
+        id TEXT PRIMARY KEY,
+        action_type TEXT NOT NULL,
+        requested_by_id TEXT DEFAULT NULL,
+        requested_by_name TEXT NOT NULL DEFAULT '',
+        requested_by_username TEXT NOT NULL DEFAULT '',
+        requested_by_class TEXT NOT NULL DEFAULT '',
+        reason TEXT NOT NULL DEFAULT '',
+        status TEXT NOT NULL DEFAULT 'PENDING',
+        decision_note TEXT NOT NULL DEFAULT '',
+        decided_by_id TEXT DEFAULT NULL,
+        decided_by_name TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        decided_at TIMESTAMPTZ DEFAULT NULL
+      )
+    `;
+
     const existingUsers = await sql`SELECT COUNT(*)::int AS cnt FROM users`;
     if ((existingUsers[0]?.cnt || 0) === 0) {
       const seedUsers = getStarterUsersSeed();
@@ -443,6 +461,8 @@ export const seedCurriculumIntoDb = async (sql, curriculum) => {
     }
   }
 };
+
+export const getDefaultSiteConfigSeed = () => loadSeedJson('defaultSiteConfig.json');
 
 export const loadFullData = async () => {
   await ensureSchemaAndSeed(false);

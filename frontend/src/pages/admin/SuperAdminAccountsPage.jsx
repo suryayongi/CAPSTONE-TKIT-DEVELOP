@@ -5,6 +5,7 @@ import {
   AdminLayout,
   Button,
   ConfirmModal,
+  ResetApprovalPanel,
   EmptyState,
   PlottingCombobox,
   useToast
@@ -419,6 +420,9 @@ export const SuperAdminAccountsPage = () => {
           </Link>
         </div>
       </section>
+
+      {/* Panel Permintaan Persetujuan Hapus/Reset Materi dari Guru */}
+      <ResetApprovalPanel />
 
       {/* Ringkasan Angka (Seimbang, Non-Berlebihan) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">

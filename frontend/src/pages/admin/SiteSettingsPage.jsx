@@ -7,11 +7,13 @@ import {
   Button,
   Input,
   Textarea,
-  SpeechBubble,
+  HeroBanner,
   ConfirmModal,
   useToast
 } from '../../components';
 import { Icon, MaterialIcon } from '../../utils/icons';
+import { getVisualThemeMeta } from '../../utils/visualThemes';
+import { PREDICATE_META } from '../../utils/closingGame';
 import { curriculumService } from '../../services/curriculumService';
 import starterRoster from '../../data/starterTeachers.json';
 
@@ -96,14 +98,17 @@ export const SiteSettingsPage = () => {
   };
 
   const handleConfirmReset = async () => {
-    const res = await curriculumService.resetSeedData();
+    const res = await curriculumService.resetSiteConfig();
     if (res.success) {
-      queryClient.invalidateQueries();
-      showToast('Seluruh teks telah dikembalikan ke kalimat awal!', 'success');
+      queryClient.invalidateQueries({ queryKey: ['siteConfig'] });
+      showToast(res.message || 'Seluruh teks telah dikembalikan ke kalimat awal!', 'success');
     } else {
       showToast(res.message, 'error');
     }
   };
+
+  const activeVisualTheme = getVisualThemeMeta(formState.visual_theme);
+  const excellentMeta = PREDICATE_META.EXCELLENT;
 
   if (isLoading) {
     return (
@@ -173,27 +178,23 @@ export const SiteSettingsPage = () => {
         {/* TAB 1: SAMBUTAN HALAMAN DEPAN & SAPAAN MASKOT */}
         {activeTab === 'hero' && (
           <div className="space-y-5 animate-pop-in">
-            {/* Contoh Tampilan di Layar Anak */}
+            {/* Contoh Tampilan di Layar Anak (100% Sama dengan HeroBanner Asli) */}
             <Card className="p-4 sm:p-5 bg-[#F8FAFC]">
-              <span className="text-[10px] font-black uppercase text-[#0EA5E9] block mb-2">
-                CONTOH TAMPILAN SAMBUTAN DI LAYAR ANAK
-              </span>
-              <div className="duo-card relative overflow-hidden bg-white border-2 border-[#E5E5E5] p-5 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-6">
-                <div className="max-w-md">
-                  <h2 className="font-duo-display text-2xl font-bold text-[#4B4B4B] leading-tight">
-                    {formState.banner_headline || 'Ayo Mulai Petualangan Belajar!'}
-                  </h2>
-                  <p className="text-xs sm:text-sm font-bold text-[#777777] mt-2 leading-relaxed">
-                    {formState.banner_subheadline || 'Tonton video edukasi interaktif dan jawab kuisnya.'}
-                  </p>
-                </div>
-
-                <div className="flex flex-col items-center shrink-0">
-                  <SpeechBubble className="text-xs font-black text-[#4B4B4B] mb-2">
-                    {formState.banner_mascot_greeting || 'Halo Sahabat Madani!'}
-                  </SpeechBubble>
-                  <Icon name="mascot" className="w-20 h-20" />
-                </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span className="text-[10px] font-black uppercase text-[#0EA5E9] block">
+                  CONTOH TAMPILAN SAMBUTAN DI LAYAR ANAK
+                </span>
+                <span className="text-[11px] font-bold text-slate-500">
+                  Tema aktif: {activeVisualTheme.label}
+                </span>
+              </div>
+              <div className={`rounded-3xl p-4 sm:p-6 border border-slate-200/80 ${activeVisualTheme.bgClass}`}>
+                <HeroBanner
+                  headline={formState.banner_headline || 'Ayo Mulai Petualangan Belajar Hari Ini!'}
+                  subheadline={formState.banner_subheadline || 'Pilih tema dan subtema belajar, tonton video seru bersama Ibu Guru, dan jawab pertanyaan kuisnya!'}
+                  mascotGreeting={formState.banner_mascot_greeting || 'Halo Sahabat Madani! Siap bermain?'}
+                  className="!mb-0"
+                />
               </div>
             </Card>
 
@@ -235,23 +236,44 @@ export const SiteSettingsPage = () => {
         {/* TAB 2: TEKS HALAMAN & UCAPAN SELESAI BELAJAR */}
         {activeTab === 'catalog' && (
           <div className="space-y-5 animate-pop-in">
-            {/* Contoh Tampilan Ucapan Selesai Menonton */}
+            {/* Contoh Tampilan Ucapan Selesai Menonton (Sama dengan CelebrationScreen Asli) */}
             <Card className="p-4 sm:p-5 bg-[#F8FAFC]">
-              <span className="text-[10px] font-black uppercase text-[#0EA5E9] block mb-2">
+              <span className="text-[10px] font-black uppercase text-[#0EA5E9] block mb-3">
                 CONTOH TAMPILAN UCAPAN SELAMAT SAAT VIDEO SELESAI
               </span>
-              <div className="bg-white border-2 border-[#10B981] rounded-2xl p-5 text-center max-w-md mx-auto shadow-sm">
-                <Icon name="crown" className="w-12 h-12 mx-auto mb-2" />
-                <h3 className="font-duo-display text-xl font-bold text-[#4B4B4B]">
-                  {formState.celebration_title || 'Alhamdulillah, Kamu Hebat!'}
-                </h3>
-                <p className="text-xs font-bold text-[#777777] mt-1">
-                  {formState.celebration_desc || 'Kamu telah menyelesaikan video dan kuis interaktif.'}
-                </p>
-                <div className="flex items-center justify-center gap-2 mt-3">
-                  <span className="duo-btn duo-btn-primary !h-[34px] !px-3 !text-[11px]">
-                    {formState.celebration_finish_btn || 'Selesai & Kembali'}
-                  </span>
+              <div className="rounded-2xl bg-slate-900/75 p-4 sm:p-6 flex items-center justify-center">
+                <div className="duo-card w-full max-w-xl p-5 sm:p-7 text-center shadow-xl border border-slate-200 bg-white rounded-3xl space-y-4">
+                  <div className="flex flex-col items-center gap-2.5">
+                    <div className="w-20 h-20 rounded-full bg-amber-50 border-2 border-amber-300 flex items-center justify-center shadow-xs">
+                      <Icon name={excellentMeta.symbol} className="w-14 h-14" />
+                    </div>
+                    <div className={`inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-3.5 py-1 rounded-2xl border text-xs font-bold ${excellentMeta.badgeClass}`}>
+                      <span className="flex items-center gap-0.5">
+                        {Array.from({ length: excellentMeta.starCount }).map((_, idx) => (
+                          <MaterialIcon key={idx} name="star" className="text-base text-amber-500" />
+                        ))}
+                      </span>
+                      <span>{excellentMeta.label} • {excellentMeta.praise}</span>
+                    </div>
+                  </div>
+                  <div className="space-y-1.5">
+                    <h3 className="font-duo-display text-xl sm:text-2xl font-bold text-slate-800 leading-tight">
+                      {formState.celebration_title || 'Alhamdulillah, Kamu Hebat!'}
+                    </h3>
+                    <p className="text-xs sm:text-sm font-medium text-slate-600 leading-relaxed max-w-md mx-auto">
+                      {formState.celebration_desc || 'Kamu telah menyelesaikan video dan kuis interaktif dengan luar biasa.'}
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-md mx-auto pt-1">
+                    <span className="duo-btn duo-btn-outline duo-btn-md pointer-events-none !whitespace-normal text-center">
+                      <MaterialIcon name="replay" className="text-base shrink-0" />
+                      <span>{formState.celebration_replay_btn || 'Putar Ulang Video'}</span>
+                    </span>
+                    <span className="duo-btn duo-btn-primary duo-btn-md pointer-events-none !whitespace-normal text-center">
+                      <span>{formState.celebration_finish_btn || 'Selesai & Kembali'}</span>
+                      <MaterialIcon name="check_circle" className="text-base shrink-0" />
+                    </span>
+                  </div>
                 </div>
               </div>
             </Card>
@@ -472,7 +494,7 @@ export const SiteSettingsPage = () => {
         onClose={() => setIsResetConfirmOpen(false)}
         onConfirm={handleConfirmReset}
         title="Kembalikan ke Kalimat Awal?"
-        message="Seluruh teks sambutan dan ucapan pujian akan dikembalikan ke kalimat awal. Lanjutkan?"
+        message="Seluruh teks sambutan, ucapan pujian, dan catatan PJJ akan dikembalikan ke kalimat awal tanpa menghapus tema atau video. Lanjutkan?"
         confirmText="Ya, Kembalikan"
         cancelText="Batal"
         variant="danger"
