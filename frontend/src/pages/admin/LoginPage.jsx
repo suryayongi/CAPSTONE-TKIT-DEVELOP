@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { PublicHeader, PublicFooter, Card, Input, Button, ThemedBackground } from '../../components';
 import { getVisualThemeMeta } from '../../utils/visualThemes';
 import { Icon, MaterialIcon } from '../../utils/icons';
@@ -21,6 +21,7 @@ const resolvePostLoginRoute = (user, restrictedFrom) => {
 export const LoginPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const queryClient = useQueryClient();
   const restrictedFrom = location.state?.restrictedFrom || '';
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -53,6 +54,7 @@ export const LoginPage = () => {
       setIsLoading(false);
 
       if (res.success && res.data) {
+        queryClient.clear();
         navigate(resolvePostLoginRoute(res.data, restrictedFrom), { replace: true });
       } else {
         setErrorMessage(res.message || 'Username atau kata sandi tidak cocok.');

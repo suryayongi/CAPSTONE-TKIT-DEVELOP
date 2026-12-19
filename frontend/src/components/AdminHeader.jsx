@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { Icon, MaterialIcon } from '../utils/icons';
 import { Button } from './Button';
 import { authService } from '../services/authService';
@@ -13,6 +14,7 @@ export const AdminHeader = ({
 }) => {
   const theme = activeTheme || getVisualThemeMeta('default');
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const user = authService.getCurrentUser() || {
     nama_lengkap: 'Guru TKIT Al Madani',
     username: 'guru',
@@ -28,6 +30,7 @@ export const AdminHeader = ({
   const handleLogout = () => {
     if (window.confirm('Keluar dari Ruang Studio?')) {
       authService.logout();
+      queryClient.clear();
       navigate('/admin/login');
     }
   };

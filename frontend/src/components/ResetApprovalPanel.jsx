@@ -76,12 +76,15 @@ export const ResetRequestModal = ({
       } else {
         const res = await curriculumService.requestReset(actionType, reason);
         if (res.success) {
-          queryClient.invalidateQueries({ queryKey: ['resetRequests'] });
+          await queryClient.invalidateQueries({ queryKey: ['resetRequests'] });
           showToast(
             res.message || 'Permintaan telah dikirim untuk disetujui Super Admin.',
             'success'
           );
           handleClose();
+          if (typeof window !== 'undefined') {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
         } else {
           showToast(res.message || 'Gagal mengajukan permintaan.', 'warning');
         }
@@ -177,9 +180,11 @@ export const ResetApprovalPanel = ({ className = 'mb-6' }) => {
   const [busyId, setBusyId] = useState(null);
 
   const { data: reqRes } = useQuery({
-    queryKey: ['resetRequests'],
+    queryKey: ['resetRequests', user?.id || user?.username || 'anon', user?.role || 'GURU'],
     queryFn: () => curriculumService.listResetRequests(),
-    refetchInterval: 30000
+    enabled: Boolean(user),
+    staleTime: 0,
+    refetchInterval: 15000
   });
 
   const requests = Array.isArray(reqRes?.data) ? reqRes.data : [];

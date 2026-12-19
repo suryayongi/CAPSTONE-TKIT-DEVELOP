@@ -18,10 +18,11 @@ export const AdminSidebar = ({
   const isSuperAdmin = currentUser?.role === 'SUPER_ADMIN';
 
   const { data: resetReqRes } = useQuery({
-    queryKey: ['resetRequests'],
+    queryKey: ['resetRequests', currentUser?.id || currentUser?.username || 'anon', currentUser?.role || 'GURU'],
     queryFn: () => curriculumService.listResetRequests(),
     enabled: Boolean(isSuperAdmin),
-    refetchInterval: 30000
+    staleTime: 0,
+    refetchInterval: 15000
   });
   const pendingResetCount = isSuperAdmin ? Number(resetReqRes?.pendingCount || 0) : 0;
 
@@ -88,7 +89,7 @@ export const AdminSidebar = ({
               {!collapsedMode && (
                 <span className="min-w-0 flex-1 text-left leading-snug">{item.label}</span>
               )}
-              {!collapsedMode && item.to === '/admin/tema' && pendingResetCount > 0 && (
+              {!collapsedMode && (item.to === '/admin/tema' || item.to === '/admin/akun-guru') && pendingResetCount > 0 && (
                 <span
                   className="ml-auto px-1.5 py-0.5 min-w-[20px] text-center rounded-full bg-amber-400 text-amber-950 text-[10px] font-black leading-none"
                   title={`${pendingResetCount} permintaan reset materi menunggu persetujuan`}
