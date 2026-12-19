@@ -179,6 +179,27 @@ export const ResetApprovalPanel = ({ className = 'mb-6' }) => {
   const [rejectNote, setRejectNote] = useState('');
   const [busyId, setBusyId] = useState(null);
 
+  const dismissStorageKey = `madani_dismissed_reset_notices_${user?.id || user?.username || 'anon'}`;
+  const [dismissedIds, setDismissedIds] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(dismissStorageKey) || '[]');
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const handleDismissNotice = (requestId) => {
+    setDismissedIds((prev) => {
+      if (prev.includes(requestId)) return prev;
+      const next = [...prev, requestId].slice(-20);
+      try {
+        localStorage.setItem(dismissStorageKey, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
   const { data: reqRes } = useQuery({
     queryKey: ['resetRequests', user?.id || user?.username || 'anon', user?.role || 'GURU'],
     queryFn: () => curriculumService.listResetRequests(),
@@ -189,12 +210,18 @@ export const ResetApprovalPanel = ({ className = 'mb-6' }) => {
 
   const requests = Array.isArray(reqRes?.data) ? reqRes.data : [];
   const pendingRequests = requests.filter((r) => r.status === 'PENDING');
-  // Guru tetap lihat keputusan terbaru (24 jam terakhir atau 1 terakhir) bila tidak ada PENDING
+  // Guru tetap lihat keputusan terbaru bila belum ditutup (dismiss)
   const visibleRequests = isSuperAdmin
     ? pendingRequests
     : pendingRequests.length > 0
     ? pendingRequests
-    : requests.filter((r) => r.status === 'REJECTED' || r.status === 'APPROVED').slice(0, 1);
+    : requests
+        .filter(
+          (r) =>
+            (r.status === 'REJECTED' || r.status === 'APPROVED') &&
+            !dismissedIds.includes(r.id)
+        )
+        .slice(0, 1);
 
   if (visibleRequests.length === 0) return null;
 
@@ -334,7 +361,7 @@ export const ResetApprovalPanel = ({ className = 'mb-6' }) => {
                   )}
                 </div>
 
-                {isPending && (
+                {isPending ? (
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
                     {isSuperAdmin ? (
                       <>
@@ -371,6 +398,17 @@ export const ResetApprovalPanel = ({ className = 'mb-6' }) => {
                         Batalkan Permintaan
                       </Button>
                     )}
+                  </div>
+                ) : (
+                  <div className="flex items-center shrink-0">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleDismissNotice(req.id)}
+                      icon={<MaterialIcon name="close" className="text-base text-slate-600" />}
+                    >
+                      Tutup
+                    </Button>
                   </div>
                 )}
               </div>
